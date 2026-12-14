@@ -75,6 +75,31 @@ def test_scanned_image_goes_through_tesseract():
     assert "4821" not in t and "XXXX-XXXX-5519" in t, t
 
 
+def test_deskew_finds_tilt():
+    from PIL import Image, ImageDraw
+    import app as ocr_app
+    img = Image.new("L", (1200, 1600), 255)
+    d = ImageDraw.Draw(img)
+    for y in range(100, 1500, 40):
+        d.rectangle((100, y, 1100, y + 12), fill=0)  # text-like lines
+    assert abs(ocr_app._skew_angle(img.rotate(2, fillcolor=255)) + 2) <= 0.25
+    assert ocr_app._skew_angle(img) == 0
+
+
+def test_noisy_telugu_scan():
+    """mocks/scans: a Telugu sale deed rendered, tilted 1.3 deg, blurred, speckled, JPEG'd (~150 dpi).
+    Fields every model/setting we ship reads correctly; 287/3B (read as 287/38) and 180 are still missed."""
+    import app as ocr_app
+    if not shutil.which(ocr_app.TESSERACT_CMD):
+        print("skip: tesseract not installed")
+        return
+    scan = MOCKS.parent / "scans" / "telugu-sale-deed-noisy-scan.pdf"
+    t = ocr_app.extract(scan.name, scan.read_bytes())["cleaned_text"]
+    for kept in ["3561/2023", "21-06-2023", "2087/2010", "42,00,000", "వేములపల్లి పద్మావతి", "మంగళగిరి", "విక్రయ దస్తావేజు"]:
+        assert kept in t, (kept, t)
+    assert "5823 1190" not in t and "9848012345" not in t, "PII must be masked after OCR too"
+
+
 def test_token_required_when_set():
     import app as ocr_app
     client = TestClient(app)
@@ -92,5 +117,7 @@ if __name__ == "__main__":
     test_doubled_telugu_signs_collapse()
     test_extract_mocks()
     test_scanned_image_goes_through_tesseract()
+    test_deskew_finds_tilt()
+    test_noisy_telugu_scan()
     test_token_required_when_set()
     print("ok")

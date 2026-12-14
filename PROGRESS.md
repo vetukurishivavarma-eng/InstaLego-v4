@@ -53,3 +53,15 @@ Separate from D:\INSTALEGO and ~/landtitle-diligence-engine by user's choice (op
 - Found: Telugu PDF text layers repeat vowel signs/anusvara (తండ్రిి, డాక్యుుమెంంట్) -> clean.py now collapses repeated signs (test added).
 - NEXT: upload the sibling "Telugu Sale Deed (Missing Link Document).pdf" + a real SCANNED Telugu deed (Tesseract path still untested on real scans).
   EC referenced as "Doc No. 8892/2024 ... not uploaded" reads slightly odd for an EC - consider wording.
+
+## 2026-12-14 scanned Telugu deed (Tesseract path) - SIMULATED scan, no real scan available yet
+- mocks/scans/telugu-sale-deed-noisy-scan.pdf (+ .txt ground truth): fictional Telugu sale deed rendered in Chromium (Noto Serif Telugu),
+  tilted 1.3 deg, blurred, 2% speckle, JPEG q55, ~150 dpi. A milder "good scan" (0.6 deg, light noise) was scored too (scratch only).
+- Old pipeline (RGB 300 dpi -> tesseract tel+eng psm 3, apt model): good scan ~11% char error, 10/14 key fields; noisy scan ~33%, 7/14.
+  Failures were whole lines lost under speckle + tilt; Sy no. 287/3B read as 287/38.
+- Now: greyscale -> median 5 despeckle -> deskew (+-3 deg row-profile search) -> psm 6 -> tessdata_best (Dockerfile ADDs it).
+  good scan ~7%, 13/14; noisy scan ~17%, 10/14; 2.5-5 s/page; tesseract peak RAM 88 MB (apt model 71 MB) -> fits 512 MB.
+  psm 6 WITHOUT despeckle is much worse (63-68%) - keep them together. Env knobs: OCR_DESPECKLE, TESSERACT_PSM, TESSDATA_DIR.
+- Still missed on the noisy scan: Sy 287/3B (3B->38), area 180, "షెడ్యూలు" heading. Survey-number misreads can fake or hide a chain mismatch.
+- NOT VERIFIED: a REAL scanned deed; the new Docker image on Render (needs redeploy of titleproof-ocr).
+- NEXT: real phone/scanner Telugu deed; consider PaddleOCR (needs >512 MB) or an LLM vision check of survey numbers if misreads persist.

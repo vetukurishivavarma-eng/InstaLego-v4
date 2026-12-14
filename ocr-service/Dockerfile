@@ -5,6 +5,9 @@ ENV OCR_ENGINE=${OCR_ENGINE}
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-tel \
     && if [ "$OCR_ENGINE" = "paddle" ]; then apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1; fi \
     && rm -rf /var/lib/apt/lists/*
+# tessdata_best: ~2x fewer Telugu errors on scans than the apt model; peak RAM 88 MB vs 71 MB (PROGRESS.md 2026-12-14)
+ADD https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/tel.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eng.traineddata /tessdata_best/
+ENV TESSDATA_DIR=/tessdata_best
 WORKDIR /app
 COPY requirements*.txt ./
 RUN pip install --no-cache-dir -r requirements.txt \

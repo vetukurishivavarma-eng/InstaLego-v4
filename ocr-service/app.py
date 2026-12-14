@@ -1,12 +1,14 @@
 """OCR + sanitisation service: PDF/JPG/PNG in, cleaned masked text out."""
 import hashlib
 import hmac
+import io
 import os
 import subprocess
 import threading
 
 import pymupdf
 from fastapi import FastAPI, Header, HTTPException, UploadFile
+from PIL import Image, ImageFilter
 
 from clean import clean
 
@@ -16,6 +18,10 @@ OCR_ENGINE = os.getenv("OCR_ENGINE", "tesseract")  # tesseract (fits 512 MB) | p
 OCR_LANG = os.getenv("OCR_LANG", "te")  # PaddleOCR script model; the te/ta/kn/hi dicts also read Latin
 TESSERACT_CMD = os.getenv("TESSERACT_CMD", "tesseract")
 TESSERACT_LANGS = os.getenv("TESSERACT_LANGS", "tel+eng")
+TESSERACT_PSM = os.getenv("TESSERACT_PSM", "6")  # 6 = one uniform text block: keeps deed lines that auto layout (3) drops
+TESSDATA_DIR = os.getenv("TESSDATA_DIR", "")  # Dockerfile points this at tessdata_best (more accurate Telugu than the apt model)
+OCR_DESPECKLE = int(os.getenv("OCR_DESPECKLE", "5"))  # median filter size in px at OCR_DPI; odd, 1 = off
+MAX_SKEW = 3  # degrees searched each way when deskewing
 OCR_DPI = int(os.getenv("OCR_DPI", "300"))
 OCR_TOKEN = os.getenv("OCR_TOKEN", "")  # set when the service is reachable from the internet
 TYPES = {".pdf": "pdf", ".jpg": "jpg", ".jpeg": "jpg", ".png": "png"}
@@ -26,15 +32,46 @@ _ocr_lock = threading.Lock()  # ponytail: one OCR at a time (Paddle isn't thread
 
 
 def _ocr_page(page: pymupdf.Page) -> str:
-    pix = page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csRGB)
+    if OCR_ENGINE == "paddle":
+        pix = page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csRGB)
+        with _ocr_lock:
+            return _paddle(pix)
+    png = preprocess(page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csGRAY).tobytes("png"))
     with _ocr_lock:
-        return _paddle(pix) if OCR_ENGINE == "paddle" else _tesseract(pix)
+        return _tesseract(png)
 
 
-def _tesseract(pix: pymupdf.Pixmap) -> str:
+def _skew_angle(img: Image.Image) -> float:
+    """Angle (degrees) that makes text lines horizontal: the rotation whose row ink profile is sharpest."""
+    small = img.resize((max(1, img.width // 4), max(1, img.height // 4))).point(lambda v: 255 if v < 128 else 0)
+    best, best_a = -1.0, 0.0
+    for a in [x / 4 for x in range(-4 * MAX_SKEW, 4 * MAX_SKEW + 1)]:
+        rows = small.rotate(a, fillcolor=0).resize((1, small.height), Image.BOX).tobytes()
+        mean = sum(rows) / len(rows)
+        var = sum((r - mean) ** 2 for r in rows)
+        if var > best:
+            best, best_a = var, a
+    return best_a
+
+
+def preprocess(png: bytes) -> bytes:
+    """Scanned page -> despeckled, deskewed greyscale PNG. Phone/scanner noise and a 1-2 degree tilt
+    roughly double Tesseract's Telugu error rate (see PROGRESS.md 2026-12-14)."""
+    img = Image.open(io.BytesIO(png)).convert("L").filter(ImageFilter.MedianFilter(OCR_DESPECKLE))
+    angle = _skew_angle(img)
+    if angle:
+        img = img.rotate(angle, resample=Image.BICUBIC, fillcolor=255)
+    out = io.BytesIO()
+    img.save(out, "PNG")
+    return out.getvalue()
+
+
+def _tesseract(png: bytes) -> str:
+    cmd = [TESSERACT_CMD, "stdin", "stdout", "-l", TESSERACT_LANGS, "--psm", TESSERACT_PSM]
+    if TESSDATA_DIR:
+        cmd += ["--tessdata-dir", TESSDATA_DIR]
     try:
-        r = subprocess.run([TESSERACT_CMD, "stdin", "stdout", "-l", TESSERACT_LANGS], input=pix.tobytes("png"),
-                           capture_output=True, timeout=180)
+        r = subprocess.run(cmd, input=png, capture_output=True, timeout=180)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise HTTPException(500, f"OCR engine failed: {e}")
     if r.returncode != 0:
