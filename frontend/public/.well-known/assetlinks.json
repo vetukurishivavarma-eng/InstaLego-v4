@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.instalego.app",
+      "sha256_cert_fingerprints": [
+        "F4:8D:D3:59:91:F3:4F:1E:76:DE:20:FE:1A:E3:DF:1E:AC:3B:FF:E5:44:53:3F:51:09:8D:CD:0A:1F:CA:DE:90"
+      ]
+    }
+  }
+]

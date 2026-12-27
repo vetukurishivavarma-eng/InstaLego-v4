@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' }
+
+// The InstaLego Android app is a Trusted Web Activity: the live website, full screen, inside Chrome, so uploads,
+// PDF and Word downloads behave exactly as in the browser. The site's /.well-known/assetlinks.json must list
+// this app's signing-key fingerprint, or Chrome shows a URL bar.
+def siteUrl = 'https://titleproof-pouk.onrender.com'
+def signing = new Properties()
+def signingFile = rootProject.file('keystore.properties') // kept out of git: storeFile, storePassword, keyAlias, keyPassword
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'in.instalego.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'in.instalego.app'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        manifestPlaceholders = [siteUrl: siteUrl, siteHost: new URI(siteUrl).host]
+        resValue 'string', 'asset_statements',
+            "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"${siteUrl}\\\"}}]"
+    }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile rootProject.file(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

@@ -115,3 +115,12 @@ Separate from D:\INSTALEGO and ~/landtitle-diligence-engine by user's choice (op
 - Exact text by default (PII NOT masked, user's own file); optional "hide Aadhaar/PAN/phone". Nothing stored. Limit 40 pages, 25 MB.
 - Checked: test_convert_to_word_with_mark, browser upload of the noisy Telugu scan, LibreOffice render shows watermark/header/footer.
 - Not done: tables are flattened to text; scanned quality = OCR quality (see 2026-12-14).
+
+## 2026-12-27 Android app (APK)
+- android/: Trusted Web Activity (androidbrowserhelper 2.8.0, AGP 8.13.2, Gradle 8.14.3, compileSdk/targetSdk 36, minSdk 24).
+  Opens https://titleproof-pouk.onrender.com full screen in Chrome (uploads + PDF/Word downloads work as in the browser).
+  Package in.instalego.app, v1.0 (versionCode 1). Bump versionCode for every update.
+- Signing key is NOT in git (repo is public): android/keystore.properties + .jks given to the owner to keep.
+  Its SHA-256 is in frontend/public/.well-known/assetlinks.json; without that file live, Chrome shows a URL bar in the app.
+- If the site URL changes, update siteUrl in android/app/build.gradle, rebuild, and serve assetlinks.json on the new host.
+- Build: sdk.dir in android/local.properties, then `gradle assembleRelease` (needs dl.google.com for the SDK).
