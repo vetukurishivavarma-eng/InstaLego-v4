@@ -16,4 +16,10 @@ public class CaseDocument {
     public String sha256;
     @Column(columnDefinition = "text")
     public String factsJson;
+    /** [{page, line, text}] from the OCR service: every line, PII-masked. Null for files uploaded before the reader. */
+    @Column(columnDefinition = "text")
+    public String linesJson;
+    /** Line-by-line reading (see DocumentReaderService): progress while running, the full result when done. */
+    @Column(columnDefinition = "text")
+    public String readingJson;
 }

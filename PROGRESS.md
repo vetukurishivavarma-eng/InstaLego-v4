@@ -81,3 +81,17 @@ Separate from D:\INSTALEGO and ~/landtitle-diligence-engine by user's choice (op
   Reduce items that only restate a doc no. the rules already flagged are dropped from red flags / missing checklist.
 - mocks/scenarios/land-chain.json (generate_land_chain.py): V3's 11 scenarios + no_ec; ChainValidatorScenarioTest demands the exact code set. 29 JUnit green.
 - NOT PORTED: V3's CLAIMANT_NOT_LAST_TRANSFEREE (v4 has no buyer/claimant input yet). NOT VERIFIED: the new Map fields on a live model / real EC.
+
+## 2026-12-27 Line-by-line reader (phase 1 of "read PDFs carefully")
+- User wants InstaLego to read any PDF (property, bank/loan, court, other) line by line: explanation, faithful translation, key facts, Q&A.
+- OCR service now also returns `lines` [{page,line,text}]: every non-blank line, boilerplate and repeats KEPT, PII masked (cleaned_text unchanged).
+- Backend: CaseDocument.linesJson (stored at upload; cached in Redis ocr:lines:<sha>; files uploaded earlier get lines when re-uploaded)
+  + readingJson. DocumentReaderService: chunks of 25 lines (+3 context) to pool "read" (groq -> gemini lite -> cerebras -> mistral),
+  per line {kind, translation (te->en, en->te), explanation}. Shown text is always the OCR line. Missing ids are re-asked once, then marked
+  "not_explained" (never dropped). Facts verified only if their number/identifier tokens appear whole in the cited lines (123/4B != 123/4A).
+  Background virtual thread, per-chunk Redis cache read:read-v1:<sha>:<i> -> a paused reading resumes. 32 JUnit green.
+  API: GET /api/cases/{id}/files | POST /{id}/files/{docId}/read | GET /{id}/files/{docId}/reading
+- UI: "Read line by line" panel (LineReader.tsx): page/line, kind chip, original + translation, explanation, search, hide boilerplate,
+  key-facts sidebar with verified tick and jump-to-line. Checked on a mock API at 1360px and 420px.
+- NOT VERIFIED: live model quality/speed (expect ~1 min per 50-60 lines on Groq free 8k TPM), reader on real scans. Not paywalled yet.
+- NEXT (phase 2): Q&A with cited lines; explanation language choice (Telugu explanations); feed verified line facts into the opinion.

@@ -10,7 +10,7 @@ import pymupdf
 from fastapi import FastAPI, Header, HTTPException, UploadFile
 from PIL import Image, ImageFilter
 
-from clean import clean
+from clean import clean, numbered_lines
 
 MAX_BYTES = int(os.getenv("OCR_MAX_FILE_MB", "25")) * 1024 * 1024
 MIN_TEXT_CHARS = int(os.getenv("OCR_MIN_TEXT_CHARS", "200"))  # below this a PDF page is treated as scanned
@@ -109,6 +109,7 @@ def extract(name: str, data: bytes) -> dict:
             "file_name": name,
             "sha256_hash": hashlib.sha256(data).hexdigest(),
             "cleaned_text": clean(pages),
+            "lines": numbered_lines(pages),
             "page_count": doc.page_count,
         }
 

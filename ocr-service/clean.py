@@ -80,3 +80,16 @@ def clean(pages: list[str]) -> str:
     text = DOUBLED_SIGN.sub(r"\1", "\n\n".join(strip_boilerplate(pages)))
     text = re.sub(r"\n{3,}", "\n\n", text)
     return mask_pii(dedupe_blocks(text))
+
+
+def numbered_lines(pages: list[str]) -> list[dict]:
+    """Every non-blank line of every page, in order, PII-masked: the line-by-line reader shows all of them, boilerplate
+    included, so nothing is dropped here (clean() above is the reduced text for fact extraction)."""
+    out = []
+    for p, page in enumerate(pages, 1):
+        n = 0
+        for line in _lines(page):
+            if line:
+                n += 1
+                out.append({"page": p, "line": n, "text": mask_pii(DOUBLED_SIGN.sub(r"\1", line))})
+    return out

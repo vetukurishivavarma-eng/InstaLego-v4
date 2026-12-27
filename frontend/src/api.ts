@@ -38,6 +38,19 @@ export interface CaseView {
   rule_flags?: RuleFlag[];
 }
 
+export interface CaseFile { id: number; file_name: string; tag: Tag; reading: ReadingState; has_lines: boolean }
+export type ReadingState = "not_started" | "running" | "paused" | "done" | "unavailable";
+export type LineKind = "heading" | "party" | "property" | "amount" | "date" | "clause" | "obligation" | "signature" | "stamp" | "boilerplate" | "table" | "other";
+export interface ReadLine {
+  id: string; page: number; line: number; text: string; kind: LineKind;
+  status: "ok" | "not_explained"; translation?: string; explanation?: string;
+}
+export interface ReadFact { label: string; value: string; line_ids: string[]; verified: boolean }
+export interface Reading {
+  state: ReadingState; done_lines: number; total_lines: number; message?: string;
+  not_explained?: number; lines?: ReadLine[]; facts?: ReadFact[];
+}
+
 export interface Checkout { mode: "mock" | "razorpay"; key_id: string; order_id: string; amount_inr: number }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -66,6 +79,9 @@ export const api = {
       body: JSON.stringify(payment ?? {}),
     }),
   reportUrl: (id: string) => `/api/cases/${id}/report.pdf`,
+  files: (id: string) => call<CaseFile[]>(`/${id}/files`),
+  read: (id: string, fileId: number) => call<Reading>(`/${id}/files/${fileId}/read`, { method: "POST" }),
+  reading: (id: string, fileId: number) => call<Reading>(`/${id}/files/${fileId}/reading`),
 };
 
 /** Best guess from the file name; the user can always change it. */

@@ -94,7 +94,8 @@ class PipelineTest {
                 "reduce", List.of(new LlmProperties.Provider("gemini", base + "/gemini", "k", "m"))));
         var router = new LlmRouterService(props, redis, json, builder());
         orchestrator = new VerificationOrchestratorService(router, new ChainValidator(java.time.Clock.fixed(java.time.Instant.parse("2024-04-20T00:00:00Z"), java.time.ZoneOffset.UTC)), redis, json, cases, documents, builder(), base + "/ocr", "");
-        controller = new CaseController(cases, orchestrator, new PaymentService("mock", "", "", 499, builder()), json);
+        controller = new CaseController(cases, orchestrator, new PaymentService("mock", "", "", 499, builder()), json, documents,
+                new DocumentReaderService(documents, router, redis, json));
     }
 
     @AfterEach

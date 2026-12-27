@@ -36,6 +36,12 @@ llm:
       - {name: gemini,      base-url: https://generativelanguage.googleapis.com/v1beta/openai, api-key: "${GEMINI_API_KEY:}",     model: gemini-3.5-flash-lite}  # verified live 2026-11-19 (2.5 models closed to new keys)
       - {name: mistral,     base-url: https://api.mistral.ai/v1,                               api-key: "${MISTRAL_API_KEY:}",    model: mistral-small-latest}
       - {name: openrouter,  base-url: https://openrouter.ai/api/v1,                            api-key: "${OPENROUTER_API_KEY:}", model: "meta-llama/llama-3.3-70b-instruct:free"}
+    read:
+      # line-by-line reader: many short calls, so the fast Map models; Gemini lite takes over while Groq is rate-limited
+      - {name: groq,        base-url: https://api.groq.com/openai/v1,                          api-key: "${GROQ_API_KEY:}",       model: openai/gpt-oss-120b}
+      - {name: gemini,      base-url: https://generativelanguage.googleapis.com/v1beta/openai, api-key: "${GEMINI_API_KEY:}",     model: gemini-3.5-flash-lite}
+      - {name: cerebras,    base-url: https://api.cerebras.ai/v1,                              api-key: "${CEREBRAS_API_KEY:}",   model: gpt-oss-120b}
+      - {name: mistral,     base-url: https://api.mistral.ai/v1,                               api-key: "${MISTRAL_API_KEY:}",    model: mistral-small-latest}
     reduce:
       # gemini-3.1-pro-preview / gemini-pro-latest: free-tier quota is 0, so not listed
       - {name: groq,        base-url: https://api.groq.com/openai/v1,                          api-key: "${GROQ_API_KEY:}",       model: openai/gpt-oss-120b}  # first: ~5s; gemini was timing out under load (2026-11-20)

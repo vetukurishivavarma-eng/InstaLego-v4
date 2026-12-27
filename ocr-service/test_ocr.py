@@ -52,6 +52,13 @@ def test_extract_mocks():
     assert t.count("SCHEDULE OF PROPERTY\nAll that piece") == 1, "duplicate schedule block not removed"
     assert t.count("DOCUMENT NO. 2345/2012") == 1, "repeated header should survive exactly once"
 
+    lines = sale["lines"]
+    assert [l["page"] for l in lines][:1] == [1] and lines[0]["line"] == 1
+    assert any("INDIA NON JUDICIAL" in l["text"] for l in lines), "the reader keeps boilerplate lines"
+    assert sum("SCHEDULE OF PROPERTY" == l["text"] for l in lines) == 2, "the reader keeps repeated blocks"
+    assert not any("4821 7730 5519" in l["text"] or "ABCPK1234F" in l["text"] for l in lines), "lines are PII-masked too"
+    assert {l["page"] for l in lines} == {1, 2, 3}
+
     assert "123/A4" in gift["cleaned_text"] and "Certificate No." not in gift["cleaned_text"]
     assert "801/2021" in ec["cleaned_text"] and "STATE BANK OF INDIA" in ec["cleaned_text"]
 

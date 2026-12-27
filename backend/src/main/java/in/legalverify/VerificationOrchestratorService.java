@@ -62,7 +62,8 @@ public class VerificationOrchestratorService {
             "opinion" is the full opinion, section by section: Documents Scrutinised, Flow of Title, Encumbrances, \
             Discrepancies, Requisitions (what the buyer must obtain before purchase), Conclusion.""";
 
-    public record OcrResult(String fileName, String sha256Hash, String cleanedText, int pageCount) {}
+    public record Line(int page, int line, String text) {}
+    public record OcrResult(String fileName, String sha256Hash, String cleanedText, int pageCount, List<Line> lines) {}
 
     private final LlmRouterService llm;
     private final ChainValidator validator;
@@ -88,46 +89,70 @@ public class VerificationOrchestratorService {
 
     /** Adds documents to a case (already-seen files cost nothing) and re-runs the analysis over the whole bundle. */
     public CaseRecord addDocuments(CaseRecord c, List<Upload> uploads) {
-        Set<String> inCase = new HashSet<>();
-        documents.findByCaseIdOrderById(c.id).forEach(d -> inCase.add(d.sha256));
-        Map<String, Upload> fresh = new LinkedHashMap<>();
+        Map<String, CaseDocument> inCase = new HashMap<>();
+        documents.findByCaseIdOrderById(c.id).forEach(d -> inCase.put(d.sha256, d));
+        Map<String, Upload> fresh = new LinkedHashMap<>(), relined = new LinkedHashMap<>();
         for (Upload u : uploads) {
             String sha = sha256(u.bytes());
-            if (!inCase.contains(sha)) fresh.putIfAbsent(sha, u);
+            CaseDocument old = inCase.get(sha);
+            if (old == null) fresh.putIfAbsent(sha, u);
+            else if (old.linesJson == null) relined.putIfAbsent(sha, u); // uploaded before the line reader existed
         }
-        Map<String, String> facts = mapPhase(fresh);
+        Phase phase = mapPhase(fresh, relined);
         fresh.forEach((sha, u) -> {
             CaseDocument d = new CaseDocument();
             d.caseId = c.id;
             d.fileName = u.fileName();
             d.tag = TAGS.contains(u.tag()) ? u.tag() : "OTHER";
             d.sha256 = sha;
-            d.factsJson = facts.get(sha);
+            d.factsJson = phase.facts().get(sha);
+            d.linesJson = phase.lines().get(sha);
+            documents.save(d);
+        });
+        relined.forEach((sha, u) -> {
+            CaseDocument d = inCase.get(sha);
+            d.linesJson = phase.lines().get(sha);
             documents.save(d);
         });
         return analyze(c);
     }
 
-    /** sha -> facts JSON. Redis first; only cache misses are OCR'd and sent to the Map pool, in parallel. */
-    private Map<String, String> mapPhase(Map<String, Upload> fresh) {
-        Map<String, String> out = new HashMap<>();
-        Map<String, Upload> misses = new LinkedHashMap<>();
-        fresh.forEach((sha, u) -> {
-            String hit = redis.opsForValue().get(cacheKey(sha));
-            if (hit != null) out.put(sha, hit); else misses.put(sha, u);
-        });
-        if (misses.isEmpty()) return out;
+    record Phase(Map<String, String> facts, Map<String, String> lines) {}
 
-        List<OcrResult> texts = runOcr(misses.values());
+    /**
+     * sha -> facts JSON and sha -> numbered-lines JSON. Redis first; one OCR call covers every file missing either,
+     * and only files missing facts go to the Map pool, in parallel.
+     */
+    private Phase mapPhase(Map<String, Upload> fresh, Map<String, Upload> relined) {
+        Map<String, String> facts = new HashMap<>(), lines = new HashMap<>();
+        Map<String, Upload> all = new LinkedHashMap<>(fresh);
+        relined.forEach(all::putIfAbsent);
+        Map<String, Upload> needOcr = new LinkedHashMap<>();
+        Set<String> needFacts = new HashSet<>();
+        all.forEach((sha, u) -> {
+            String l = redis.opsForValue().get(linesKey(sha));
+            if (l != null) lines.put(sha, l); else needOcr.put(sha, u);
+            if (!fresh.containsKey(sha)) return;
+            String f = redis.opsForValue().get(cacheKey(sha));
+            if (f != null) facts.put(sha, f); else { needFacts.add(sha); needOcr.put(sha, u); }
+        });
+        if (needOcr.isEmpty()) return new Phase(facts, lines);
+
+        List<OcrResult> texts = runOcr(needOcr.values());
         try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
             Map<String, Future<String>> jobs = new LinkedHashMap<>();
-            for (OcrResult t : texts)
-                jobs.put(t.sha256Hash(), pool.submit(() -> json.writeValueAsString(
-                        DocFacts.from(llm.completeJson("map", MAP_PROMPT, t.cleanedText(), 0.0)))));
+            for (OcrResult t : texts) {
+                String l = json.writeValueAsString(t.lines() == null ? List.of() : t.lines());
+                redis.opsForValue().set(linesKey(t.sha256Hash()), l); // content-addressed: never stale, no TTL
+                lines.put(t.sha256Hash(), l);
+                if (needFacts.contains(t.sha256Hash()))
+                    jobs.put(t.sha256Hash(), pool.submit(() -> json.writeValueAsString(
+                            DocFacts.from(llm.completeJson("map", MAP_PROMPT, t.cleanedText(), 0.0)))));
+            }
             for (var e : jobs.entrySet()) {
                 String factsJson = e.getValue().get();
-                redis.opsForValue().set(cacheKey(e.getKey()), factsJson); // content-addressed: never stale, no TTL
-                out.put(e.getKey(), factsJson);
+                redis.opsForValue().set(cacheKey(e.getKey()), factsJson);
+                facts.put(e.getKey(), factsJson);
             }
         } catch (ExecutionException e) {
             if (e.getCause() instanceof RuntimeException re) throw re; // finished documents stay cached for the retry
@@ -135,8 +160,10 @@ public class VerificationOrchestratorService {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(e);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
         }
-        return out;
+        return new Phase(facts, lines);
     }
 
     private List<OcrResult> runOcr(Collection<Upload> uploads) {
@@ -228,6 +255,10 @@ public class VerificationOrchestratorService {
 
     static String cacheKey(String sha) {
         return "ocr:map:" + sha;
+    }
+
+    static String linesKey(String sha) {
+        return "ocr:lines:" + sha;
     }
 
     static String sha256(byte[] bytes) {

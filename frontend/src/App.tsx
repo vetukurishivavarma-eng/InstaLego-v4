@@ -6,6 +6,7 @@ import RiskScore from "./components/RiskScore";
 import ChainOfTitle, { fmt } from "./components/ChainOfTitle";
 import Report from "./components/Report";
 import CheckoutModal from "./components/CheckoutModal";
+import LineReader from "./components/LineReader";
 
 const caseFromHash = () => /^#\/case\/([0-9a-f-]{36})$/i.exec(location.hash)?.[1] ?? null;
 
@@ -117,6 +118,7 @@ export default function App() {
               <RiskScore score={view.risk_score ?? 0} status={view.status!} redFlags={view.red_flag_count ?? 0} missing={view.missing_document_count ?? 0} />
               <ChainOfTitle nodes={view.chain_of_title?.nodes ?? []} edges={view.chain_of_title?.edges ?? []} />
               <Report view={view} onUnlock={() => setCheckout(true)} />
+              <LineReader caseId={view.case_id} refresh={docs.length} />
             </>
           ) : (
             !busy && <HowItWorks />

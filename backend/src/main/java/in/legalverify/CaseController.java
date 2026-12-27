@@ -28,8 +28,13 @@ public class CaseController {
     private final VerificationOrchestratorService orchestrator;
     private final PaymentService payments;
     private final ObjectMapper json;
+    private final CaseDocumentRepository documents;
+    private final DocumentReaderService reader;
 
-    public CaseController(CaseRepository cases, VerificationOrchestratorService orchestrator, PaymentService payments, ObjectMapper json) {
+    public CaseController(CaseRepository cases, VerificationOrchestratorService orchestrator, PaymentService payments, ObjectMapper json,
+                          CaseDocumentRepository documents, DocumentReaderService reader) {
+        this.documents = documents;
+        this.reader = reader;
         this.cases = cases;
         this.orchestrator = orchestrator;
         this.payments = payments;
@@ -55,6 +60,31 @@ public class CaseController {
             uploads.add(new VerificationOrchestratorService.Upload(files.get(i).getOriginalFilename(),
                     tags != null && i < tags.size() ? tags.get(i) : "OTHER", files.get(i).getBytes()));
         return view(orchestrator.addDocuments(find(id), uploads));
+    }
+
+    /** The case's files, for the line-by-line reader. */
+    @GetMapping("/{id}/files")
+    public List<Map<String, Object>> files(@PathVariable UUID id) {
+        find(id);
+        return documents.findByCaseIdOrderById(id).stream().map(d -> Map.<String, Object>of("id", d.id, "file_name", d.fileName,
+                "tag", d.tag, "reading", reader.status(d).path("state").asText(), "has_lines", d.linesJson != null)).toList();
+    }
+
+    /** Starts or resumes reading one file line by line; poll GET .../reading for progress and the result. */
+    @PostMapping("/{id}/files/{docId}/read")
+    public JsonNode read(@PathVariable UUID id, @PathVariable Long docId) {
+        return reader.start(file(id, docId));
+    }
+
+    @GetMapping("/{id}/files/{docId}/reading")
+    public JsonNode reading(@PathVariable UUID id, @PathVariable Long docId) {
+        return reader.status(file(id, docId));
+    }
+
+    private CaseDocument file(UUID caseId, Long docId) {
+        find(caseId);
+        return documents.findById(docId).filter(d -> caseId.equals(d.caseId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found in this case"));
     }
 
     @PostMapping("/{id}/reanalyze")
