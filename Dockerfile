@@ -9,6 +9,7 @@ RUN npm run build
 
 FROM maven:3.9-eclipse-temurin-21 AS api
 WORKDIR /app
+COPY backend/maven-settings.xml /root/.m2/settings.xml
 COPY backend/pom.xml .
 RUN mvn -q -B dependency:go-offline
 COPY backend/src ./src
