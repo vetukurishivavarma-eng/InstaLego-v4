@@ -36,6 +36,17 @@ export interface CaseView {
   chronological_summary?: { date: string; doc_no: string; event: string }[];
   opinion?: { heading: string; body: string }[];
   rule_flags?: RuleFlag[];
+  requisitions?: string[]; // the advocate's, once approved
+  advocate?: Advocate;
+}
+
+export interface Advocate { name: string; enrolment: string; address: string | null; approved_at: string | null; review_token?: string }
+export interface OpinionSection { heading: string; body: string }
+export interface Review {
+  case_id: string; declaration: string; advocate: Advocate; status?: Status; risk_score?: number;
+  documents?: CaseDoc[]; critical_red_flags?: string[]; missing_documents_checklist?: string[];
+  chronological_summary?: { date: string; doc_no: string; event: string }[];
+  opinion: OpinionSection[]; requisitions: string[];
 }
 
 export interface CaseFile { id: number; file_name: string; tag: Tag; reading: ReadingState; has_lines: boolean }
@@ -53,8 +64,8 @@ export interface Reading {
 
 export interface Checkout { mode: "mock" | "razorpay"; key_id: string; order_id: string; amount_inr: number }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api/cases${path}`, init);
+async function call<T>(path: string, init?: RequestInit, root = "/api/cases"): Promise<T> {
+  const res = await fetch(`${root}${path}`, init);
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     throw new Error(body?.error ?? body?.message ?? `Request failed (${res.status})`);
@@ -79,6 +90,11 @@ export const api = {
       body: JSON.stringify(payment ?? {}),
     }),
   reportUrl: (id: string) => `/api/cases/${id}/report.pdf`,
+  nameAdvocate: (id: string, a: { name: string; enrolment: string; address: string }) =>
+    call<CaseView>(`/${id}/advocate`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) }),
+  review: (token: string) => call<Review>(`/review/${token}`, undefined, "/api"),
+  approve: (token: string, body: { opinion: OpinionSection[]; requisitions: string[]; confirm: boolean }) =>
+    call<Review>(`/review/${token}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, "/api"),
   files: (id: string) => call<CaseFile[]>(`/${id}/files`),
   read: (id: string, fileId: number) => call<Reading>(`/${id}/files/${fileId}/read`, { method: "POST" }),
   reading: (id: string, fileId: number) => call<Reading>(`/${id}/files/${fileId}/reading`),

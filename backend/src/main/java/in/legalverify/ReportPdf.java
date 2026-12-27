@@ -1,29 +1,40 @@
 package in.legalverify;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.lowagie.text.Document;
-import com.lowagie.text.Font;
-import com.lowagie.text.PageSize;
-import com.lowagie.text.Paragraph;
-import com.lowagie.text.pdf.PdfWriter;
+import com.lowagie.text.*;
+import com.lowagie.text.pdf.*;
 
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
+/**
+ * Approved: "Opinion of <advocate>" with the advocate's own text and approval date.
+ * Not approved: the AI draft, no advocate name anywhere, and DRAFT across every page.
+ */
 final class ReportPdf {
     private static final Font H1 = new Font(Font.HELVETICA, 16, Font.BOLD);
     private static final Font H2 = new Font(Font.HELVETICA, 12, Font.BOLD);
     private static final Font BODY = new Font(Font.HELVETICA, 10);
     private static final Font SMALL = new Font(Font.HELVETICA, 8, Font.ITALIC, Color.DARK_GRAY);
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd MMM yyyy").withZone(ZoneId.of("Asia/Kolkata"));
 
     private ReportPdf() {}
 
-    static byte[] render(CaseRecord c, JsonNode a) {
+    static byte[] render(CaseRecord c, JsonNode a, JsonNode approved) {
         var out = new ByteArrayOutputStream();
         Document doc = new Document(PageSize.A4, 50, 50, 50, 50);
-        PdfWriter.getInstance(doc, out);
+        PdfWriter writer = PdfWriter.getInstance(doc, out);
+        if (approved == null) writer.setPageEvent(new Watermark());
         doc.open();
-        doc.add(new Paragraph("Title Verification Report", H1));
+        if (approved != null) {
+            doc.add(new Paragraph(c.advocateName + ", Advocate", H1));
+            doc.add(new Paragraph("Enrolment No. " + c.advocateEnrolment + (c.advocateAddress == null || c.advocateAddress.isBlank() ? "" : "\n" + c.advocateAddress), BODY));
+            doc.add(new Paragraph("\nLEGAL OPINION ON TITLE", H2));
+        } else {
+            doc.add(new Paragraph("DRAFT title report: not reviewed by an advocate", H1));
+        }
         doc.add(new Paragraph("Case " + c.id + "  |  " + c.createdAt.toString().substring(0, 10), SMALL));
         doc.add(new Paragraph("Status: " + a.path("status").asText() + "    Risk score: " + a.path("risk_score").asInt() + " / 100", H2));
 
@@ -35,16 +46,39 @@ final class ReportPdf {
                 s.path("date").asText("") + "  Doc " + s.path("doc_no").asText("") + ": " + s.path("event").asText("")));
         section(doc, "Critical red flags");
         a.path("critical_red_flags").forEach(f -> line(doc, "- " + f.asText()));
-        section(doc, "Missing documents checklist");
-        a.path("missing_documents_checklist").forEach(f -> line(doc, "[ ] " + f.asText()));
-        a.path("opinion").forEach(s -> {
+        JsonNode opinion = approved != null ? approved.path("opinion") : a.path("opinion");
+        opinion.forEach(s -> {
             section(doc, s.path("heading").asText(""));
             line(doc, s.path("body").asText(""));
         });
-        doc.add(new Paragraph("\nAI-assisted draft prepared from the uploaded copies. It must be checked against the originals and "
-                + "approved by an enrolled advocate before it is relied on.", SMALL));
+        section(doc, approved != null ? "Requisitions" : "Missing documents checklist");
+        (approved != null ? approved.path("requisitions") : a.path("missing_documents_checklist")).forEach(f -> line(doc, "[ ] " + f.asText()));
+
+        if (approved != null) {
+            doc.add(new Paragraph("\n" + approved.path("declaration").asText(), BODY));
+            doc.add(new Paragraph("\n" + c.advocateName + ", Advocate  (Enrolment No. " + c.advocateEnrolment + ")", H2));
+            doc.add(new Paragraph("Approved on " + DAY.format(c.approvedAt) + " through the InstaLego review link. Prepared with AI "
+                    + "assistance from copies of the documents; the advocate's approval covers the text above as edited by them.", SMALL));
+        } else {
+            doc.add(new Paragraph("\nAI-assisted draft prepared from the uploaded copies. It is not a legal opinion: it must be checked "
+                    + "against the originals and approved by an enrolled advocate before it is relied on.", SMALL));
+        }
         doc.close();
         return out.toByteArray();
+    }
+
+    private static final class Watermark extends PdfPageEventHelper {
+        @Override
+        public void onEndPage(PdfWriter writer, Document document) {
+            PdfContentByte cb = writer.getDirectContentUnder();
+            PdfGState gs = new PdfGState();
+            gs.setFillOpacity(0.12f);
+            cb.saveState();
+            cb.setGState(gs);
+            ColumnText.showTextAligned(cb, Element.ALIGN_CENTER, new Phrase("DRAFT - NOT REVIEWED BY AN ADVOCATE",
+                    new Font(Font.HELVETICA, 34, Font.BOLD, Color.RED)), 297, 421, 55);
+            cb.restoreState();
+        }
     }
 
     private static void section(Document doc, String title) {

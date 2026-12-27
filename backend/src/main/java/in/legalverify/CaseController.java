@@ -124,11 +124,11 @@ public class CaseController {
         if (c.analysisJson == null) throw new ResponseStatusException(HttpStatus.CONFLICT, "No documents analysed yet");
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"title-report-" + id + ".pdf\"")
-                .body(ReportPdf.render(c, json.readTree(c.analysisJson)));
+                .body(ReportPdf.render(c, json.readTree(c.analysisJson), c.approved() ? json.readTree(c.approvedJson) : null));
     }
 
     /** Paid sections never leave the server before payment; any blur in the UI is cosmetic only. */
-    private JsonNode view(CaseRecord c) {
+    JsonNode view(CaseRecord c) {
         ObjectNode out = json.createObjectNode().put("case_id", c.id.toString()).put("paid", c.paid)
                 .put("price_inr", payments.priceInr).put("payment_mode", payments.isMock() ? "mock" : "razorpay");
         if (c.analysisJson == null) return out;
@@ -142,6 +142,20 @@ public class CaseController {
         out.put("red_flag_count", a.path("critical_red_flags").size());
         out.put("missing_document_count", a.path("missing_documents_checklist").size());
         if (c.paid) PAID.forEach(k -> { if (a.has(k)) out.set(k, a.get(k)); });
+        if (c.advocateName != null) {
+            ObjectNode adv = out.putObject("advocate").put("name", c.advocateName).put("enrolment", c.advocateEnrolment)
+                    .put("address", c.advocateAddress).put("approved_at", c.approvedAt == null ? null : c.approvedAt.toString());
+            if (c.paid) adv.put("review_token", c.reviewToken);
+        }
+        if (c.paid && c.approved()) {
+            try {
+                JsonNode approved = json.readTree(c.approvedJson);
+                out.set("opinion", approved.get("opinion")); // the advocate's text replaces the AI draft
+                out.set("requisitions", approved.get("requisitions"));
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+        }
         return out;
     }
 

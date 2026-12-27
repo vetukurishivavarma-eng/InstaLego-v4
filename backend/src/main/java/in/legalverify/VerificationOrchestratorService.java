@@ -209,6 +209,7 @@ public class VerificationOrchestratorService {
             a.put("reduce_error", "The written opinion could not be generated right now (all AI providers busy). Re-run analysis later.");
         }
         merge(a, rules, reduce);
+        if (c.approved() && !a.toString().equals(c.analysisJson)) c.clearApproval(); // the advocate approved a different analysis
         c.analysisJson = a.toString();
         return cases.save(c);
     }

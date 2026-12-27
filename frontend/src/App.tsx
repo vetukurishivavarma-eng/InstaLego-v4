@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { FileCheck2, Link2, Loader2, RefreshCw, Scale, ScanText } from "lucide-react";
 import { api, TAG_LABELS, type CaseView } from "./api";
 import Uploader, { type Staged } from "./components/Uploader";
@@ -7,10 +7,33 @@ import ChainOfTitle, { fmt } from "./components/ChainOfTitle";
 import Report from "./components/Report";
 import CheckoutModal from "./components/CheckoutModal";
 import LineReader from "./components/LineReader";
+import AdvocatePanel from "./components/AdvocatePanel";
+import ReviewPage from "./components/ReviewPage";
 
+const reviewFromHash = () => /^#\/review\/([A-Za-z0-9_-]{20,})$/.exec(location.hash)?.[1] ?? null;
 const caseFromHash = () => /^#\/case\/([0-9a-f-]{36})$/i.exec(location.hash)?.[1] ?? null;
 
 export default function App() {
+  const review = reviewFromHash();
+  if (review) return <Shell><ReviewPage token={review} /></Shell>;
+  return <CaseApp />;
+}
+
+function Shell({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-screen">
+      <header className="border-b border-rule bg-card">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
+          <Scale className="h-5 w-5 text-navy" aria-hidden />
+          <span className="font-serif text-lg font-semibold">InstaLego</span>
+        </div>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+function CaseApp() {
   const [caseId, setCaseId] = useState<string | null>(caseFromHash);
   const [view, setView] = useState<CaseView | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -118,6 +141,7 @@ export default function App() {
               <RiskScore score={view.risk_score ?? 0} status={view.status!} redFlags={view.red_flag_count ?? 0} missing={view.missing_document_count ?? 0} />
               <ChainOfTitle nodes={view.chain_of_title?.nodes ?? []} edges={view.chain_of_title?.edges ?? []} />
               <Report view={view} onUnlock={() => setCheckout(true)} />
+              {view.paid && <AdvocatePanel view={view} onChange={setView} />}
               <LineReader caseId={view.case_id} refresh={docs.length} />
             </>
           ) : (

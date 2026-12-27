@@ -42,6 +42,7 @@ class PipelineTest {
     private CaseController controller;
     private VerificationOrchestratorService orchestrator;
     private CaseRecord saved;
+    private AdvocateController advocates;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
@@ -85,6 +86,7 @@ class PipelineTest {
         CaseRepository cases = mock(CaseRepository.class);
         when(cases.save(any())).thenAnswer(i -> saved = i.getArgument(0));
         when(cases.findById(any())).thenAnswer(i -> Optional.ofNullable(saved));
+        when(cases.findByReviewToken(any())).thenAnswer(i -> Optional.ofNullable(saved).filter(c -> i.getArgument(0).equals(c.reviewToken)));
         CaseDocumentRepository documents = mock(CaseDocumentRepository.class);
         when(documents.save(any())).thenAnswer(i -> { docs.add(i.getArgument(0)); return i.getArgument(0); });
         when(documents.findByCaseIdOrderById(any())).thenAnswer(i -> List.copyOf(docs));
@@ -96,6 +98,7 @@ class PipelineTest {
         orchestrator = new VerificationOrchestratorService(router, new ChainValidator(java.time.Clock.fixed(java.time.Instant.parse("2024-04-20T00:00:00Z"), java.time.ZoneOffset.UTC)), redis, json, cases, documents, builder(), base + "/ocr", "");
         controller = new CaseController(cases, orchestrator, new PaymentService("mock", "", "", 499, builder()), json, documents,
                 new DocumentReaderService(documents, router, redis, json));
+        advocates = new AdvocateController(cases, controller, json);
     }
 
     @AfterEach
@@ -177,5 +180,52 @@ class PipelineTest {
         assertEquals("DEFECTIVE", preview.get("status").asText());
         assertTrue(preview.has("reduce_error"));
         assertEquals(2, preview.at("/chain_of_title/edges").size());
+    }
+
+    @Test
+    void anAdvocatesNameAppearsOnlyAfterTheyApprove() throws Exception {
+        UUID id = UUID.fromString(controller.create().get("case_id").asText());
+        orchestrator.addDocuments(saved, List.of(upload("2012-sale-deed", "SALE_DEED"), upload("2019-gift-deed-survey-typo", "OTHER"), upload("2024-ec", "EC")));
+        var adv = new AdvocateController.Advocate("K. Ramesh Babu", "AP/1234/2010", "Gajuwaka, Visakhapatnam");
+        var e = assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> advocates.name(id, adv));
+        assertEquals(402, e.getStatusCode().value(), "the review is part of the unlocked report");
+        controller.confirm(id, null);
+
+        assertEquals(400, assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> advocates.name(id, new AdvocateController.Advocate("K. Ramesh Babu", "?", null))).getStatusCode().value());
+        JsonNode view = advocates.name(id, adv);
+        String token = view.at("/advocate/review_token").asText();
+        assertTrue(token.length() >= 30, "an unguessable link, not the case id");
+        assertTrue(view.at("/advocate/approved_at").isNull());
+        String draft = pdfText(controller.report(id).getBody());
+        assertTrue(draft.contains("DRAFT") && !draft.contains("Ramesh Babu"), "no advocate name on an unapproved report: " + draft);
+
+        JsonNode review = advocates.review(token);
+        assertEquals("Conclusion", review.at("/opinion/0/heading").asText(), "the advocate starts from the AI draft");
+        var edited = List.of(new AdvocateController.Section("Conclusion", "Title is not marketable until the survey number is rectified."));
+        assertEquals(400, assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> advocates.approve(token, new AdvocateController.Approval(edited, List.of(), false))).getStatusCode().value(),
+                "approval needs the declaration");
+        advocates.approve(token, new AdvocateController.Approval(edited, List.of("Rectification deed for Sy. No. 123/A4"), true));
+
+        JsonNode owner = controller.get(id);
+        assertFalse(owner.at("/advocate/approved_at").isNull());
+        assertEquals("Title is not marketable until the survey number is rectified.", owner.at("/opinion/0/body").asText(), "the advocate's text, not the AI's");
+        String signed = pdfText(controller.report(id).getBody());
+        assertTrue(signed.contains("K. Ramesh Babu, Advocate") && signed.contains("AP/1234/2010") && !signed.contains("DRAFT"), signed);
+        assertTrue(signed.contains("Rectification deed"));
+
+        advocates.name(id, new AdvocateController.Advocate("S. Lakshmi Devi", "TS/88/2015", null));
+        assertTrue(controller.get(id).at("/advocate/approved_at").isNull(), "a new advocate must approve afresh");
+        assertEquals(404, assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> advocates.review(token)).getStatusCode().value(),
+                "the old link stops working");
+    }
+
+    private static String pdfText(byte[] pdf) throws Exception {
+        var reader = new com.lowagie.text.pdf.PdfReader(pdf);
+        var ex = new com.lowagie.text.pdf.parser.PdfTextExtractor(reader);
+        StringBuilder sb = new StringBuilder();
+        for (int p = 1; p <= reader.getNumberOfPages(); p++) sb.append(ex.getTextFromPage(p)).append('\n');
+        return sb.toString();
     }
 }

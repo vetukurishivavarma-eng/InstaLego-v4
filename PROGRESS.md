@@ -95,3 +95,14 @@ Separate from D:\INSTALEGO and ~/landtitle-diligence-engine by user's choice (op
   key-facts sidebar with verified tick and jump-to-line. Checked on a mock API at 1360px and 420px.
 - NOT VERIFIED: live model quality/speed (expect ~1 min per 50-60 lines on Groq free 8k TPM), reader on real scans. Not paywalled yet.
 - NEXT (phase 2): Q&A with cited lines; explanation language choice (Telugu explanations); feed verified line facts into the opinion.
+
+## 2026-12-27 Named advocate's opinion (review link + approval)
+- User: the site should do an advocate's work and give the opinion, under whichever advocate name they enter.
+- Rule kept: the named advocate's name goes on the opinion ONLY after that advocate approves it via a private review link.
+- PUT /api/cases/{id}/advocate {name, enrolment, address} (paid cases only) -> new unguessable review_token, any old approval withdrawn.
+  GET /api/review/{token} -> full analysis + draft; POST /api/review/{token}/approve {opinion[], requisitions[], confirm:true}.
+  Approval cleared when the advocate changes or a re-analysis changes the result. Case view and PDF then use the advocate's text.
+- PDF: unapproved = "DRAFT - NOT REVIEWED BY AN ADVOCATE" watermark, no advocate name; approved = advocate letterhead,
+  declaration, name + enrolment, approval date. UI: AdvocatePanel (case owner), #/review/<token> ReviewPage (advocate edits + approves).
+- PipelineTest.anAdvocatesNameAppearsOnlyAfterTheyApprove covers the flow (33 JUnit green). Screens checked on a mock API.
+- LIMITATION: anyone holding the link can approve; no advocate log-in / identity check yet (next: OTP to advocate's phone/email, enrolment lookup).

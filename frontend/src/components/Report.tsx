@@ -37,7 +37,10 @@ export default function Report({ view, onUnlock }: { view: CaseView; onUnlock: (
   return (
     <section className="space-y-5 rounded-xl border border-rule bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Legal opinion</h2>
+        <div>
+          <h2 className="text-lg font-semibold">{view.advocate?.approved_at ? `Opinion of ${view.advocate.name}, Advocate` : "Legal opinion: draft"}</h2>
+          <p className="text-xs text-muted">{view.advocate?.approved_at ? `Enrolment ${view.advocate.enrolment} · approved ${fmt(view.advocate.approved_at)}` : "Not yet reviewed by an advocate"}</p>
+        </div>
         <a href={api.reportUrl(view.case_id)}
           className="inline-flex items-center gap-2 rounded-lg border border-navy px-3 py-1.5 text-sm font-medium text-navy hover:bg-navy/5">
           <Download className="h-4 w-4" aria-hidden /> Download PDF
@@ -52,10 +55,10 @@ export default function Report({ view, onUnlock }: { view: CaseView; onUnlock: (
         </Block>
       )}
 
-      {view.missing_documents_checklist && view.missing_documents_checklist.length > 0 && (
-        <Block icon={<CheckSquare className="h-4 w-4 text-cond" />} title="Missing documents checklist">
+      {(view.requisitions ?? view.missing_documents_checklist ?? []).length > 0 && (
+        <Block icon={<CheckSquare className="h-4 w-4 text-cond" />} title={view.requisitions ? "Requisitions" : "Missing documents checklist"}>
           <ul className="space-y-1.5">
-            {view.missing_documents_checklist.map((m) => (
+            {(view.requisitions ?? view.missing_documents_checklist ?? []).map((m) => (
               <li key={m}><label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-navy" />{m}</label></li>
             ))}
           </ul>
@@ -89,9 +92,11 @@ export default function Report({ view, onUnlock }: { view: CaseView; onUnlock: (
       ) : (
         <p className="text-sm text-muted">The written opinion is not ready yet. Use “Re-run analysis” above.</p>
       )}
-      <p className="text-xs text-muted">
-        AI-assisted draft prepared from uploaded copies. Verify against the originals and have an enrolled advocate approve it before relying on it.
-      </p>
+      {!view.advocate?.approved_at && (
+        <p className="text-xs text-muted">
+          AI-assisted draft prepared from uploaded copies. Verify against the originals and have an enrolled advocate approve it before relying on it.
+        </p>
+      )}
     </section>
   );
 }

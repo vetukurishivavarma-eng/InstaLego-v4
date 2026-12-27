@@ -16,4 +16,26 @@ public class CaseRecord {
     public String orderId;
     @Column(columnDefinition = "text")
     public String analysisJson;
+
+    // The advocate named on the opinion. Their name appears on it only once they approve through their review link.
+    public String advocateName;
+    public String advocateEnrolment;
+    @Column(columnDefinition = "text")
+    public String advocateAddress;
+    @Column(unique = true)
+    public String reviewToken;
+    public Instant approvedAt;
+    /** The opinion exactly as the advocate approved it: {opinion:[{heading,body}], requisitions:[], declaration}. */
+    @Column(columnDefinition = "text")
+    public String approvedJson;
+
+    /** New documents or a new advocate mean the approved opinion no longer covers this case. */
+    public void clearApproval() {
+        approvedAt = null;
+        approvedJson = null;
+    }
+
+    public boolean approved() {
+        return approvedAt != null && approvedJson != null;
+    }
 }
