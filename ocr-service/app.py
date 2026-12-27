@@ -7,10 +7,11 @@ import subprocess
 import threading
 
 import pymupdf
-from fastapi import FastAPI, Header, HTTPException, UploadFile
+from fastapi import FastAPI, Form, Header, HTTPException, Response, UploadFile
 from PIL import Image, ImageFilter
 
 from clean import clean, numbered_lines
+from word import build_docx, ocr_paragraphs, text_layer_paragraphs
 
 MAX_BYTES = int(os.getenv("OCR_MAX_FILE_MB", "25")) * 1024 * 1024
 MIN_TEXT_CHARS = int(os.getenv("OCR_MIN_TEXT_CHARS", "200"))  # below this a PDF page is treated as scanned
@@ -90,20 +91,40 @@ def _paddle(pix: pymupdf.Pixmap) -> str:
     return "\n".join(t for r in _ocr.predict(img) for t in r["rec_texts"])
 
 
-def extract(name: str, data: bytes) -> dict:
+def _open(name: str, data: bytes) -> tuple[pymupdf.Document, str]:
     ext = os.path.splitext(name.lower())[1]
     if ext not in TYPES:
         raise HTTPException(415, f"{name}: only PDF, JPG, PNG accepted")
     if len(data) > MAX_BYTES:
         raise HTTPException(413, f"{name}: larger than {MAX_BYTES // 1048576} MB")
     try:
-        doc = pymupdf.open(stream=data, filetype=TYPES[ext])
+        return pymupdf.open(stream=data, filetype=TYPES[ext]), TYPES[ext]
     except Exception:
         raise HTTPException(422, f"{name}: unreadable or corrupt file")
+
+
+MAX_CONVERT_PAGES = int(os.getenv("OCR_MAX_CONVERT_PAGES", "40"))  # scanned pages take ~5-15 s each on a free instance
+
+
+def convert(name: str, data: bytes, mask: bool) -> bytes:
+    doc, kind = _open(name, data)
+    with doc:
+        if doc.page_count > MAX_CONVERT_PAGES:
+            raise HTTPException(413, f"{name}: {doc.page_count} pages; up to {MAX_CONVERT_PAGES} can be converted at a time")
+        pages = []
+        for page in doc:
+            text = page.get_text() if kind == "pdf" else ""
+            pages.append(text_layer_paragraphs(page, mask) if len(text.strip()) >= MIN_TEXT_CHARS
+                         else ocr_paragraphs(_ocr_page(page), mask))
+    return build_docx(name, pages)
+
+
+def extract(name: str, data: bytes) -> dict:
+    doc, kind = _open(name, data)
     with doc:
         pages = []
         for page in doc:
-            text = page.get_text() if TYPES[ext] == "pdf" else ""
+            text = page.get_text() if kind == "pdf" else ""
             pages.append(text if len(text.strip()) >= MIN_TEXT_CHARS else _ocr_page(page))
         return {
             "file_name": name,
@@ -119,6 +140,16 @@ def extract_files(files: list[UploadFile], x_ocr_token: str = Header(default="")
     if OCR_TOKEN and not hmac.compare_digest(x_ocr_token.encode(), OCR_TOKEN.encode()):
         raise HTTPException(401, "missing or wrong X-OCR-Token")
     return [extract(f.filename or "upload", f.file.read(MAX_BYTES + 1)) for f in files]
+
+
+@app.post("/api/ocr/convert")
+def convert_file(file: UploadFile, mask: bool = Form(default=False), x_ocr_token: str = Header(default="")) -> Response:
+    """PDF/JPG/PNG -> Word. Nothing is stored: the file is read, converted and returned."""
+    if OCR_TOKEN and not hmac.compare_digest(x_ocr_token.encode(), OCR_TOKEN.encode()):
+        raise HTTPException(401, "missing or wrong X-OCR-Token")
+    name = file.filename or "upload.pdf"
+    return Response(convert(name, file.file.read(MAX_BYTES + 1), mask),
+                    media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 
 @app.get("/health")

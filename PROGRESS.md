@@ -106,3 +106,12 @@ Separate from D:\INSTALEGO and ~/landtitle-diligence-engine by user's choice (op
   declaration, name + enrolment, approval date. UI: AdvocatePanel (case owner), #/review/<token> ReviewPage (advocate edits + approves).
 - PipelineTest.anAdvocatesNameAppearsOnlyAfterTheyApprove covers the flow (33 JUnit green). Screens checked on a mock API.
 - LIMITATION: anyone holding the link can approve; no advocate log-in / identity check yet (next: OTP to advocate's phone/email, enrolment lookup).
+
+## 2026-12-27 PDF to Word tool (INSTALEGO mark)
+- Separate page #/convert ("PDF to Word" in the header). POST /api/convert/word (multipart file, mask) -> OCR service POST /api/ocr/convert -> .docx.
+- ocr-service/word.py (python-docx): typed PDFs from the text layer (bold/larger short lines = centred headings), scans via the same
+  Tesseract path; printed lines rebuilt into paragraphs; one Word page per PDF page; Times New Roman + Nirmala UI for Telugu.
+  Mark: diagonal VML "INSTALEGO" watermark in the header (repeats on every page), header "INSTALEGO | file", footer note + page no.
+- Exact text by default (PII NOT masked, user's own file); optional "hide Aadhaar/PAN/phone". Nothing stored. Limit 40 pages, 25 MB.
+- Checked: test_convert_to_word_with_mark, browser upload of the noisy Telugu scan, LibreOffice render shows watermark/header/footer.
+- Not done: tables are flattened to text; scanned quality = OCR quality (see 2026-12-14).

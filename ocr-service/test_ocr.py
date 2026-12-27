@@ -119,6 +119,27 @@ def test_token_required_when_set():
         ocr_app.OCR_TOKEN = ""
 
 
+def test_convert_to_word_with_mark():
+    import io
+    import docx
+    from word import paragraphs_from_lines
+    client = TestClient(app)
+    pdf = to_pdf((MOCKS / "2012-sale-deed.txt").read_text())
+    for mask, aadhaar in ((False, "4821 7730 5519"), (True, "XXXX-XXXX-5519")):
+        r = client.post("/api/ocr/convert", files=[("file", ("deed.pdf", pdf, "application/pdf"))], data={"mask": str(mask).lower()})
+        assert r.status_code == 200, r.text
+        d = docx.Document(io.BytesIO(r.content))
+        body = "\n".join(p.text for p in d.paragraphs)
+        assert aadhaar in body, (mask, body[:400])
+        assert "DOCUMENT NO. 2345/2012" in body and "Rs. 9,50,000" in body
+        header = d.sections[0].header._element.xml
+        assert "INSTALEGO" in d.sections[0].header.paragraphs[0].text and 'string="INSTALEGO"' in header, "watermark on every page"
+        assert "Converted by INSTALEGO" in d.sections[0].footer.paragraphs[0].text
+    assert paragraphs_from_lines(["This deed is executed between the parties named", "below on this day.", "1. The vendor", ""]) \
+        == ["This deed is executed between the parties named below on this day.", "1. The vendor"]
+    assert client.post("/api/ocr/convert", files=[("file", ("x.docx", b"hi", "application/octet-stream"))]).status_code == 415
+
+
 if __name__ == "__main__":
     test_masking()
     test_doubled_telugu_signs_collapse()
@@ -127,4 +148,5 @@ if __name__ == "__main__":
     test_deskew_finds_tilt()
     test_noisy_telugu_scan()
     test_token_required_when_set()
+    test_convert_to_word_with_mark()
     print("ok")

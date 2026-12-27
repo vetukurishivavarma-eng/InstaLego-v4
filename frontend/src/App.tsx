@@ -9,23 +9,45 @@ import CheckoutModal from "./components/CheckoutModal";
 import LineReader from "./components/LineReader";
 import AdvocatePanel from "./components/AdvocatePanel";
 import ReviewPage from "./components/ReviewPage";
+import ConvertPage from "./components/ConvertPage";
 
 const reviewFromHash = () => /^#\/review\/([A-Za-z0-9_-]{20,})$/.exec(location.hash)?.[1] ?? null;
 const caseFromHash = () => /^#\/case\/([0-9a-f-]{36})$/i.exec(location.hash)?.[1] ?? null;
 
 export default function App() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
   const review = reviewFromHash();
   if (review) return <Shell><ReviewPage token={review} /></Shell>;
+  if (hash === "#/convert") return <Shell><ConvertPage /></Shell>;
   return <CaseApp />;
+}
+
+function Nav() {
+  const here = location.hash === "#/convert" ? "convert" : "title";
+  const cls = (on: boolean) => `rounded-md px-2.5 py-1 text-sm ${on ? "bg-navy text-white" : "text-ink/70 hover:bg-paper"}`;
+  return (
+    <nav className="flex items-center gap-1" aria-label="Tools">
+      <a href="#" className={cls(here === "title")}>Title check</a>
+      <a href="#/convert" className={cls(here === "convert")}>PDF to Word</a>
+    </nav>
+  );
 }
 
 function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <header className="border-b border-rule bg-card">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
-          <Scale className="h-5 w-5 text-navy" aria-hidden />
-          <span className="font-serif text-lg font-semibold">InstaLego</span>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
+          <a href="#" className="flex items-center gap-2">
+            <Scale className="h-5 w-5 text-navy" aria-hidden />
+            <span className="font-serif text-lg font-semibold">InstaLego</span>
+          </a>
+          <Nav />
         </div>
       </header>
       {children}
@@ -88,7 +110,10 @@ function CaseApp() {
             <Scale className="h-5 w-5 text-navy" aria-hidden />
             <span className="font-serif text-lg font-semibold">TitleProof</span>
           </a>
-          {caseId && <span className="hidden text-xs text-muted sm:block">Case {caseId.slice(0, 8)} · bookmark this page to return</span>}
+          <div className="flex items-center gap-3">
+            {caseId && <span className="hidden text-xs text-muted md:block">Case {caseId.slice(0, 8)} · bookmark this page to return</span>}
+            <Nav />
+          </div>
         </div>
       </header>
 
