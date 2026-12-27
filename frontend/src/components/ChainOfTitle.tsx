@@ -4,7 +4,7 @@ import type { ChainEdge, ChainNode } from "../api";
 
 type Pick = { kind: "node"; i: number } | { kind: "edge"; i: number } | null;
 
-/** Nodes come back in chain order and each neighbouring pair is joined by exactly one edge (transfer or break). */
+/** Nodes come back in chain order and each neighbouring pair is joined by exactly one edge (transfer, registry, competing or break). */
 export default function ChainOfTitle({ nodes, edges }: { nodes: ChainNode[]; edges: ChainEdge[] }) {
   const [pick, setPick] = useState<Pick>(null);
   if (nodes.length === 0)
@@ -16,9 +16,12 @@ export default function ChainOfTitle({ nodes, edges }: { nodes: ChainNode[]; edg
 
   const between = nodes.slice(0, -1).map((n, i) => edges.find((e) => e.from === n.id && e.to === nodes[i + 1].id));
   const breaks = edges.filter((e) => e.kind === "break").length;
+  const competing = edges.filter((e) => e.kind === "competing").length;
+  const subtitle = [breaks && `${breaks} gap${breaks > 1 ? "s" : ""} in the chain`, competing && `${competing} competing sale${competing > 1 ? "s" : ""}`]
+    .filter(Boolean).join(" · ") || "Continuous from the earliest deed supplied";
 
   return (
-    <Shell subtitle={breaks ? `${breaks} gap${breaks > 1 ? "s" : ""} in the chain` : "Continuous from the earliest deed supplied"}>
+    <Shell subtitle={subtitle}>
       <ol className="flex flex-col items-stretch gap-1 overflow-x-auto pb-2 md:flex-row md:items-center">
         {nodes.map((n, i) => {
           const e = between[i];
@@ -49,13 +52,20 @@ export default function ChainOfTitle({ nodes, edges }: { nodes: ChainNode[]; edg
                         <Unlink className="h-4 w-4 text-defect" aria-hidden />
                         <span className="font-medium text-defect">Gap in title</span>
                       </>
+                    ) : e.kind === "competing" ? (
+                      <>
+                        <Unlink className="h-4 w-4 text-defect" aria-hidden />
+                        <span className="font-medium text-defect">Competing sale</span>
+                        <span className="text-muted">Doc {e.doc_no ?? "?"}</span>
+                      </>
                     ) : (
                       <>
                         <ArrowDown className="h-4 w-4 text-navy md:hidden" aria-hidden />
                         <ArrowRight className="hidden h-4 w-4 text-navy md:block" aria-hidden />
                         <span className="font-medium">Doc {e.doc_no ?? "?"}</span>
                         <span className="text-muted">{e.date ? fmt(e.date) : "undated"}</span>
-                        {e.note && <span className="rounded bg-cond/15 px-1.5 text-[10px] font-medium text-cond">name differs</span>}
+                        {e.kind === "registry" && <span className="rounded bg-cond/15 px-1.5 text-[10px] font-medium text-cond">EC only</span>}
+                        {e.kind === "transfer" && e.note && <span className="rounded bg-cond/15 px-1.5 text-[10px] font-medium text-cond">name differs</span>}
                       </>
                     )}
                   </button>
@@ -78,6 +88,8 @@ function Detail({ pick, nodes, between }: { pick: Pick; nodes: ChainNode[]; betw
   } else if (pick?.kind === "edge") {
     const e = between[pick.i];
     if (e?.kind === "break") text = "No uploaded deed transfers title between these owners. The link document must be produced, or the seller's title is unproven.";
+    else if (e?.kind === "competing") text = `${e.doc_type ?? "Deed"} No. ${e.doc_no ?? "unknown"}${e.date ? ` (${fmt(e.date)})` : ""} is a ${e.note ?? "competing transfer"}, who had already conveyed the property. Only one buyer can hold title; resolve this before any purchase.`;
+    else if (e?.kind === "registry") text = `Doc No. ${e.doc_no ?? "unknown"}${e.date ? `, registered ${fmt(e.date)}` : ""}, is shown in the Encumbrance Certificate but the deed itself was not uploaded. Obtain a certified copy.`;
     else if (e) text = `${e.doc_type ?? "Deed"} No. ${e.doc_no ?? "unknown"}${e.date ? `, registered ${fmt(e.date)}` : ""}.${e.note ? " The owner's name is spelt differently from the previous deed; an identity affidavit is advisable." : ""}`;
   }
   return <p className="mt-3 rounded-lg bg-paper px-3 py-2 text-sm text-ink/80" aria-live="polite">{text}</p>;

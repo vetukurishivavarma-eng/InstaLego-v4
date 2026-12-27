@@ -39,9 +39,14 @@ public class VerificationOrchestratorService {
             doc_no: "NUMBER/YEAR" for a registered deed, otherwise the number exactly as printed. consideration_amt: price actually \
             paid; null for a gift or settlement (stamp-duty market value is not consideration). For an Encumbrance Certificate, executants and claimants are [], put \
             every listed transaction's doc no in referenced_prior_docs and every mortgage/lien/attachment with no recorded release \
-            in encumbrances, each written as "nature, doc no, in favour of, amount". missing_or_red_flags: other defects only, never repeat an item already in encumbrances.
+            in encumbrances, each written as "nature, doc no, in favour of, amount". Also for an EC only: ec_period_from/ec_period_to = the \
+            search period, and ec_transactions = one object per listed transaction, copied row by row (nature as printed, e.g. Sale, \
+            Gift, Mortgage, Release; related_doc_no = the earlier deed the row releases or refers to, else null); for any other document \
+            ec_period_from/ec_period_to are null and ec_transactions is []. missing_or_red_flags: other defects only, never repeat an item already in encumbrances.
             Schema: {"doc_type":"","doc_no":"","date":"YYYY-MM-DD","executants":[],"claimants":[],"property_id":"","extent":"",\
-            "consideration_amt":"","encumbrances":[],"missing_or_red_flags":[],"referenced_prior_docs":[]}""";
+            "consideration_amt":"","encumbrances":[],"missing_or_red_flags":[],"referenced_prior_docs":[],\
+            "ec_period_from":"YYYY-MM-DD","ec_period_to":"YYYY-MM-DD","ec_transactions":[{"doc_no":"","date":"YYYY-MM-DD","nature":"",\
+            "executant":"","claimant":"","extent":"","related_doc_no":""}]}""";
 
     static final String REDUCE_PROMPT = """
             You are a senior Indian property-law advocate writing a title verification opinion. Input: JSON with \
@@ -194,12 +199,24 @@ public class VerificationOrchestratorService {
             if (ChainValidator.CRITICAL.equals(f.severity())) red.add(f.message());
             if ("MISSING_DOCUMENT".equals(f.code())) missing.add(f.message());
         }
-        r.path("critical_red_flags").forEach(n -> { if (n.isTextual() && !n.asText().isBlank()) red.add(n.asText()); });
-        r.path("missing_documents_checklist").forEach(n -> { if (n.isTextual() && !n.asText().isBlank()) missing.add(n.asText()); });
+        // models restate rule findings in their own words despite the prompt: drop an item citing a doc no. the rules already raised
+        Set<String> ruledRed = new HashSet<>(), ruledMissing = new HashSet<>();
+        for (var f : rules.flags()) {
+            if (ChainValidator.CRITICAL.equals(f.severity())) ruledRed.addAll(ChainValidator.docNumbers(f.message()));
+            if ("MISSING_DOCUMENT".equals(f.code())) ruledMissing.addAll(ChainValidator.docNumbers(f.message()));
+        }
+        r.path("critical_red_flags").forEach(n -> { if (fresh(n, ruledRed)) red.add(n.asText()); });
+        r.path("missing_documents_checklist").forEach(n -> { if (fresh(n, ruledMissing)) missing.add(n.asText()); });
         a.set("critical_red_flags", json.valueToTree(red));
         a.set("missing_documents_checklist", json.valueToTree(missing));
         a.set("chronological_summary", objectsOnly(r.path("chronological_summary"), "event"));
         a.set("opinion", objectsOnly(r.path("opinion"), "body"));
+    }
+
+    private static boolean fresh(JsonNode n, Set<String> alreadyRaised) {
+        if (!n.isTextual() || n.asText().isBlank()) return false;
+        List<String> nos = ChainValidator.docNumbers(n.asText());
+        return nos.isEmpty() || !alreadyRaised.containsAll(nos);
     }
 
     /** Models sometimes pad arrays with "" or stray strings; keep only objects that carry the required text field. */

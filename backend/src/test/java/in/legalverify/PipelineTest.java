@@ -93,7 +93,7 @@ class PipelineTest {
                 "map", List.of(new LlmProperties.Provider("groq", base + "/groq", "k", "m"), new LlmProperties.Provider("cerebras", base + "/cerebras", "k", "m")),
                 "reduce", List.of(new LlmProperties.Provider("gemini", base + "/gemini", "k", "m"))));
         var router = new LlmRouterService(props, redis, json, builder());
-        orchestrator = new VerificationOrchestratorService(router, new ChainValidator(), redis, json, cases, documents, builder(), base + "/ocr", "");
+        orchestrator = new VerificationOrchestratorService(router, new ChainValidator(java.time.Clock.fixed(java.time.Instant.parse("2024-04-20T00:00:00Z"), java.time.ZoneOffset.UTC)), redis, json, cases, documents, builder(), base + "/ocr", "");
         controller = new CaseController(cases, orchestrator, new PaymentService("mock", "", "", 499, builder()), json);
     }
 
@@ -149,11 +149,11 @@ class PipelineTest {
         assertEquals(2, reduce.get(), "one Reduce call per analysis");
 
         JsonNode preview = controller.get(id);
-        assertEquals(70, preview.get("risk_score").asInt(), "LLM said 5; it may not lower the rule-engine score");
+        assertEquals(90, preview.get("risk_score").asInt(), "LLM said 5; it may not lower the rule-engine score");
         assertEquals("DEFECTIVE", preview.get("status").asText());
         assertEquals(3, preview.at("/chain_of_title/nodes").size());
-        assertEquals(2, preview.get("red_flag_count").asInt(), "survey mismatch (rules) + undischarged mortgage (LLM)");
-        assertEquals(3, preview.get("missing_document_count").asInt());
+        assertEquals(2, preview.get("red_flag_count").asInt(), "survey mismatch + outstanding mortgage (rules); the LLM's restatement of 801/2021 is dropped");
+        assertEquals(2, preview.get("missing_document_count").asInt(), "1187/2005 and 801/2021; the LLM's 'release deed for 801/2021' repeats the rule");
         assertFalse(preview.has("opinion") || preview.has("critical_red_flags"), "paid sections must not reach an unpaid client");
         assertEquals(402, assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> controller.report(id)).getStatusCode().value());
 
@@ -172,7 +172,8 @@ class PipelineTest {
         UUID id = UUID.fromString(controller.create().get("case_id").asText());
         orchestrator.addDocuments(saved, List.of(upload("2012-sale-deed", "SALE_DEED"), upload("2019-gift-deed-survey-typo", "OTHER")));
         JsonNode preview = controller.get(id);
-        assertEquals("CONDITIONAL", preview.get("status").asText());
+        // survey 30 + name variance 10 + missing link deed 10 + no EC 10
+        assertEquals("DEFECTIVE", preview.get("status").asText());
         assertTrue(preview.has("reduce_error"));
         assertEquals(2, preview.at("/chain_of_title/edges").size());
     }

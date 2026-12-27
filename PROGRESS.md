@@ -65,3 +65,19 @@ Separate from D:\INSTALEGO and ~/landtitle-diligence-engine by user's choice (op
 - Still missed on the noisy scan: Sy 287/3B (3B->38), area 180, "షెడ్యూలు" heading. Survey-number misreads can fake or hide a chain mismatch.
 - NOT VERIFIED: a REAL scanned deed; the new Docker image on Render (needs redeploy of titleproof-ocr).
 - NEXT: real phone/scanner Telugu deed; consider PaddleOCR (needs >512 MB) or an LLM vision check of survey numbers if misreads persist.
+
+## 2026-12-27 V3 scenarios + rules ported into ChainValidator
+- Source: InstaLego V3 (github vetukurishivavarma-eng/instalego-v3, branch codex/land-title-fixture-eval, backend/app/services/title_opinion.py
+  + tests/fixtures/land_chain.py). V3 is a PUBLIC repo; keep real client files out of it.
+- Map prompt + DocFacts now carry EC structure: ec_period_from/to and ec_transactions[{doc_no,date,nature,executant,claimant,extent,related_doc_no}].
+  Old cached facts without these fields still load (EC cross-checks just skip).
+- New codes: EXTENT_MISMATCH (C; sq yd/ft/m, acres, cents, guntas, Telugu units; bare numbers never compared), DEED_NOT_IN_EC (C),
+  EC_DEED_CONFLICT (C: date/nature/parties vs the EC row), MORTGAGE_OUTSTANDING (C; replaces the model's ENCUMBRANCE line for that doc no),
+  DOUBLE_SALE (C; chart edge kind "competing"), EC_MISSING, EC_NOT_CURRENT (>30 days old), EC_COVERAGE_GAP, EC_PERIOD_UNREADABLE,
+  EC_ROWS_UNREADABLE, DUPLICATE_INSTRUMENT, CHAIN_ORDER_UNCERTAIN, DOCUMENT_UNREADABLE (W). A gap between deeds that EC rows explain is no
+  longer CHAIN_BREAK: chart edge kind "registry" ("EC only") + MISSING_DOCUMENT naming the nature ("release of mortgage per the EC").
+- Behaviour changes: MISSING_DOCUMENT / EC_MISSING / DOCUMENT_UNREADABLE / EC_NOT_CURRENT / EC_COVERAGE_GAP now force at least CONDITIONAL
+  (one missing link deed used to read CLEAR). Sample bundle 70 -> 90 (outstanding SBI mortgage is CRITICAL). Single-deed cases gain EC_MISSING (+10).
+  Reduce items that only restate a doc no. the rules already flagged are dropped from red flags / missing checklist.
+- mocks/scenarios/land-chain.json (generate_land_chain.py): V3's 11 scenarios + no_ec; ChainValidatorScenarioTest demands the exact code set. 29 JUnit green.
+- NOT PORTED: V3's CLAIMANT_NOT_LAST_TRANSFEREE (v4 has no buyer/claimant input yet). NOT VERIFIED: the new Map fields on a live model / real EC.

@@ -1,0 +1,2534 @@
+{
+ "source": "Fictional scenarios ported from InstaLego V3 land_chain fixtures",
+ "as_of": "2026-12-24",
+ "cases": {
+  "consistent": {
+   "expected": [],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022",
+       "6842/2026"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       },
+       {
+        "doc_no": "6842/2026",
+        "date": "2026-08-21",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Kiran Varma",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "release-190-2022.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Release of Mortgage",
+      "doc_no": "190/2022",
+      "date": "2022-02-15",
+      "executants": [
+       "Example Bank"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "451/2018"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "missing_gift": {
+   "expected": [
+    "MISSING_DOCUMENT"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022",
+       "6842/2026"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       },
+       {
+        "doc_no": "6842/2026",
+        "date": "2026-08-21",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Kiran Varma",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "release-190-2022.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Release of Mortgage",
+      "doc_no": "190/2022",
+      "date": "2022-02-15",
+      "executants": [
+       "Example Bank"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "451/2018"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "missing_release": {
+   "expected": [
+    "MISSING_DOCUMENT"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022",
+       "6842/2026"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       },
+       {
+        "doc_no": "6842/2026",
+        "date": "2026-08-21",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Kiran Varma",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "survey_mismatch": {
+   "expected": [
+    "PROPERTY_ID_MISMATCH"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022",
+       "6842/2026"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       },
+       {
+        "doc_no": "6842/2026",
+        "date": "2026-08-21",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Kiran Varma",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "release-190-2022.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Release of Mortgage",
+      "doc_no": "190/2022",
+      "date": "2022-02-15",
+      "executants": [
+       "Example Bank"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "451/2018"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2D, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "seller_mismatch": {
+   "expected": [
+    "CHAIN_BREAK",
+    "EC_DEED_CONFLICT"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022",
+       "6842/2026"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       },
+       {
+        "doc_no": "6842/2026",
+        "date": "2026-08-21",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Kiran Varma",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "release-190-2022.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Release of Mortgage",
+      "doc_no": "190/2022",
+      "date": "2022-02-15",
+      "executants": [
+       "Example Bank"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "451/2018"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Dev Kumar"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "extent_mismatch": {
+   "expected": [
+    "EXTENT_MISMATCH"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022",
+       "6842/2026"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       },
+       {
+        "doc_no": "6842/2026",
+        "date": "2026-08-21",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Kiran Varma",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "release-190-2022.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Release of Mortgage",
+      "doc_no": "190/2022",
+      "date": "2022-02-15",
+      "executants": [
+       "Example Bank"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "451/2018"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "204 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "ec_missing_transaction": {
+   "expected": [
+    "DEED_NOT_IN_EC"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "release-190-2022.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Release of Mortgage",
+      "doc_no": "190/2022",
+      "date": "2022-02-15",
+      "executants": [
+       "Example Bank"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "451/2018"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "competing_deeds": {
+   "expected": [
+    "DOUBLE_SALE"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022",
+       "6842/2026",
+       "6990/2026"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       },
+       {
+        "doc_no": "6842/2026",
+        "date": "2026-08-21",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Kiran Varma",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "6990/2026",
+        "date": "2026-08-25",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Arun Das",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "release-190-2022.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Release of Mortgage",
+      "doc_no": "190/2022",
+      "date": "2022-02-15",
+      "executants": [
+       "Example Bank"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "451/2018"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "sale-6990-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6990/2026",
+      "date": "2026-08-25",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Arun Das"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 49,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "unreadable_link": {
+   "expected": [
+    "DOCUMENT_UNREADABLE",
+    "MISSING_DOCUMENT"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022",
+       "6842/2026"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       },
+       {
+        "doc_no": "6842/2026",
+        "date": "2026-08-21",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Kiran Varma",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": null,
+      "doc_no": null,
+      "date": null,
+      "executants": [],
+      "claimants": [],
+      "property_id": null,
+      "extent": null,
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "release-190-2022.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Release of Mortgage",
+      "doc_no": "190/2022",
+      "date": "2022-02-15",
+      "executants": [
+       "Example Bank"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "451/2018"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "combined": {
+   "expected": [
+    "DEED_NOT_IN_EC",
+    "EXTENT_MISMATCH",
+    "MISSING_DOCUMENT",
+    "PROPERTY_ID_MISMATCH"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "190/2022"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "190/2022",
+        "date": "2022-02-15",
+        "nature": "Release",
+        "executant": "Example Bank",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": "451/2018"
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2D, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "204 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "outstanding_mortgage": {
+   "expected": [
+    "MORTGAGE_OUTSTANDING"
+   ],
+   "documents": [
+    {
+     "file": "encumbrance-certificate.pdf",
+     "tag": "EC",
+     "facts": {
+      "doc_type": "Encumbrance Certificate (EC)",
+      "doc_no": "EC/KPN/2026/00412",
+      "date": "2026-12-23",
+      "executants": [],
+      "claimants": [],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [
+       "Mortgage, 451/2018, in favour of Example Bank, Rs. 9,00,000"
+      ],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996",
+       "875/2004",
+       "2184/2014",
+       "451/2018",
+       "6842/2026"
+      ],
+      "ec_period_from": "1996-01-01",
+      "ec_period_to": "2026-12-23",
+      "ec_transactions": [
+       {
+        "doc_no": "101/1996",
+        "date": "1996-02-12",
+        "nature": "Sale",
+        "executant": "Anand Rao",
+        "claimant": "Ramesh Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "875/2004",
+        "date": "2004-09-08",
+        "nature": "Gift",
+        "executant": "Ramesh Rao",
+        "claimant": "Lakshmi Rao",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "2184/2014",
+        "date": "2014-06-12",
+        "nature": "Sale",
+        "executant": "Lakshmi Rao",
+        "claimant": "Madhav Reddy",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "451/2018",
+        "date": "2018-03-10",
+        "nature": "Mortgage",
+        "executant": "Madhav Reddy",
+        "claimant": "Example Bank",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       },
+       {
+        "doc_no": "6842/2026",
+        "date": "2026-08-21",
+        "nature": "Sale",
+        "executant": "Madhav Reddy",
+        "claimant": "Kiran Varma",
+        "extent": "240 square yards",
+        "related_doc_no": null
+       }
+      ]
+     }
+    },
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  },
+  "no_ec": {
+   "expected": [
+    "EC_MISSING"
+   ],
+   "documents": [
+    {
+     "file": "sale-101-1996.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "101/1996",
+      "date": "1996-02-12",
+      "executants": [
+       "Anand Rao"
+      ],
+      "claimants": [
+       "Ramesh Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 1,20,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": []
+     }
+    },
+    {
+     "file": "gift-875-2004.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Gift Deed",
+      "doc_no": "875/2004",
+      "date": "2004-09-08",
+      "executants": [
+       "Ramesh Rao"
+      ],
+      "claimants": [
+       "Lakshmi Rao"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "101/1996"
+      ]
+     }
+    },
+    {
+     "file": "sale-2184-2014.pdf",
+     "tag": "LINK_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "2184/2014",
+      "date": "2014-06-12",
+      "executants": [
+       "Lakshmi Rao"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 12,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "875/2004"
+      ]
+     }
+    },
+    {
+     "file": "mortgage-451-2018.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Mortgage Deed",
+      "doc_no": "451/2018",
+      "date": "2018-03-10",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Example Bank"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 9,00,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    },
+    {
+     "file": "release-190-2022.pdf",
+     "tag": "OTHER",
+     "facts": {
+      "doc_type": "Release of Mortgage",
+      "doc_no": "190/2022",
+      "date": "2022-02-15",
+      "executants": [
+       "Example Bank"
+      ],
+      "claimants": [
+       "Madhav Reddy"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": null,
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "451/2018"
+      ]
+     }
+    },
+    {
+     "file": "sale-6842-2026.pdf",
+     "tag": "SALE_DEED",
+     "facts": {
+      "doc_type": "Sale Deed",
+      "doc_no": "6842/2026",
+      "date": "2026-08-21",
+      "executants": [
+       "Madhav Reddy"
+      ],
+      "claimants": [
+       "Kiran Varma"
+      ],
+      "property_id": "Survey No. 142/2B, Plot No. 27, Ward 6, Kalpana Nagar Village",
+      "extent": "240 Sq. Yards",
+      "consideration_amt": "Rs. 48,50,000",
+      "encumbrances": [],
+      "missing_or_red_flags": [],
+      "referenced_prior_docs": [
+       "2184/2014"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

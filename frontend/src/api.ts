@@ -13,7 +13,7 @@ export const TAG_LABELS: Record<Tag, string> = {
 export interface ChainNode { id: string; label: string; since: string | null }
 export interface ChainEdge {
   from: string; to: string; doc_no: string | null; date: string | null; doc_type: string | null;
-  kind: "transfer" | "break"; note: string | null;
+  kind: "transfer" | "registry" | "competing" | "break"; note: string | null;
 }
 export interface CaseDoc { file_name: string; tag: Tag; doc_type: string | null; doc_no: string | null; date: string | null }
 export interface RuleFlag { code: string; severity: "CRITICAL" | "WARNING"; message: string; docs: string[] }
