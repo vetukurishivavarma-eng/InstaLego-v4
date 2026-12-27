@@ -1,0 +1,49 @@
+# Render Blueprint: in any Render account, New > Blueprint > pick this repo, and both services are created.
+# Values marked sync: false are asked for once in the dashboard; they are never stored in this file.
+# Database (Neon Postgres) and Redis stay outside Render, so moving accounts keeps all case data.
+services:
+  - type: web
+    name: titleproof-ocr
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: ocr-service
+    dockerfilePath: ./Dockerfile
+    branch: main
+    autoDeploy: true
+    envVars:
+      - key: OCR_TOKEN
+        generateValue: true # shared secret; the app below reads the same value
+      - key: OCR_DPI
+        value: "300"
+
+  - type: web
+    name: titleproof
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /
+    envVars:
+      - key: OCR_TOKEN
+        fromService: { type: web, name: titleproof-ocr, envVarKey: OCR_TOKEN }
+      - key: OCR_SERVICE_URL # https://<titleproof-ocr name>.onrender.com, shown after the OCR service is created
+        sync: false
+      - key: SPRING_DATASOURCE_URL # jdbc:postgresql://<neon host>/<db>?sslmode=require
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "3"
+      - key: SPRING_DATA_REDIS_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PAYMENT_MODE
+        value: mock
