@@ -120,8 +120,31 @@ final class PendingDocuments {
             all.add("apartment".equals(i.when()) && !apartment ? withPriority(i, IF_APPLICABLE) : i);
         }
         if (raised != null) for (String r : raised) all.add(new Item(raisedKey(r), RAISED, r, "Found by the analysis of your documents", "Seller / owner", CRITICAL, Set.of(), null, null));
-        for (Item i : all) {
-            Upload match = uploads.stream().filter(u -> matches(i, u)).findFirst().orElse(null);
+        JsonNode thirty = thirtyYears(json, analysis);
+        for (Item item : all) {
+            Item i = item;
+            Upload match = uploads.stream().filter(u -> matches(item, u)).findFirst().orElse(null);
+            String autoNote = null;
+            if (thirty != null && i.key().equals("link-deeds")) {
+                String year = thirty.path("required_from").asText().substring(0, 4);
+                i = retitle(i, "Link documents back to " + year + " (30 years), without a break");
+                boolean ok = thirty.path("title_ok").asBoolean() && thirty.path("chain_unbroken").asBoolean();
+                if (!ok) {
+                    match = null;
+                    autoNote = thirty.path("title_from").isTextual()
+                            ? "Traced only from " + thirty.path("title_from").asText() + " (" + thirty.path("title_years").asInt() + " years)" : "No dated title deed yet";
+                    if (thirty.path("next_document").isTextual()) autoNote += ". Next: " + thirty.path("next_document").asText();
+                }
+            }
+            if (thirty != null && i.key().equals("ec")) {
+                String year = thirty.path("required_from").asText().substring(0, 4);
+                i = retitle(i, "Encumbrance Certificate from " + year + " to date (30 years)");
+                if (match != null && !thirty.path("ec_ok").asBoolean()) {
+                    autoNote = "The EC uploaded covers " + thirty.path("ec_from").asText("?") + " to " + thirty.path("ec_to").asText("?")
+                            + "; it must start by " + thirty.path("required_from").asText() + " and be current";
+                    match = null;
+                }
+            }
             JsonNode mark = marks == null ? null : marks.get(i.key());
             String status = mark != null && STATUSES.contains(mark.path("status").asText()) ? mark.path("status").asText() : match != null ? "received" : "pending";
             ObjectNode n = items.addObject().put("key", i.key()).put("group", i.group()).put("title", i.title()).put("why", i.why())
@@ -129,12 +152,27 @@ final class PendingDocuments {
                     .put("source", mark != null && mark.has("status") ? "marked" : match != null ? "uploaded" : null)
                     .put("matched_file", match == null ? null : match.fileName());
             if (mark != null && !mark.path("note").asText().isBlank()) n.put("note", mark.path("note").asText());
+            else if (autoNote != null) n.put("note", autoNote);
             if ("received".equals(status)) received++;
             if ("pending".equals(status)) { open++; if (CRITICAL.equals(i.priority())) critical++; }
         }
         out.put("total", all.size()).put("received", received).put("pending", open).put("critical_pending", critical)
                 .put("raised_locked", raisedLocked);
         return out;
+    }
+
+    private static JsonNode thirtyYears(ObjectMapper json, String analysis) {
+        if (analysis == null) return null;
+        try {
+            JsonNode t = json.readTree(analysis).get("thirty_year_check");
+            return t == null || t.isNull() ? null : t;
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            return null;
+        }
+    }
+
+    private static Item retitle(Item i, String title) {
+        return new Item(i.key(), i.group(), title, i.why(), i.where(), i.priority(), i.tags(), i.docType(), i.when());
     }
 
     static boolean knownKey(String key, List<String> raised) {

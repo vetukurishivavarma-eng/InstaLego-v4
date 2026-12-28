@@ -10,11 +10,12 @@ import tempfile
 import threading
 
 import pymupdf
-from fastapi import FastAPI, Form, Header, HTTPException, Response, UploadFile
+from fastapi import Body, FastAPI, Form, Header, HTTPException, Response, UploadFile
 from PIL import Image, ImageChops, ImageFilter
 
 from clean import clean, numbered_lines
 from numfix import TEL_DIGITS, repair
+from tir import build_tir
 from word import build_docx, ocr_paragraphs, text_layer_paragraphs
 
 MAX_BYTES = int(os.getenv("OCR_MAX_FILE_MB", "25")) * 1024 * 1024
@@ -249,6 +250,14 @@ def convert_file(file: UploadFile, mask: bool = Form(default=False), x_ocr_token
     name = file.filename or "upload.pdf"
     return Response(convert(name, file.file.read(MAX_BYTES + 1), mask),
                     media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+
+
+@app.post("/api/ocr/tir")
+def tir_file(report: dict = Body(...), x_ocr_token: str = Header(default="")) -> Response:
+    """The SBI Title Investigation Report laid out in Word. The backend sends the content; nothing is stored."""
+    if OCR_TOKEN and not hmac.compare_digest(x_ocr_token.encode(), OCR_TOKEN.encode()):
+        raise HTTPException(401, "missing or wrong X-OCR-Token")
+    return Response(build_tir(report), media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 
 @app.get("/health")

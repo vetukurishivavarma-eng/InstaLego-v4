@@ -21,7 +21,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/cases")
 public class CaseController {
-    private static final List<String> FREE = List.of("risk_score", "status", "chain_of_title", "documents", "reduce_error");
+    private static final List<String> FREE = List.of("risk_score", "status", "chain_of_title", "documents", "reduce_error", "thirty_year_check");
     private static final List<String> PAID = List.of("critical_red_flags", "missing_documents_checklist", "chronological_summary", "opinion", "rule_flags");
 
     private final CaseRepository cases;

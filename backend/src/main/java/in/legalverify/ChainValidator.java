@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -21,7 +22,13 @@ public class ChainValidator {
     /** kind: transfer (uploaded deed) | registry (EC row only, deed not uploaded) | competing (double sale) | break. */
     public record Edge(String from, String to, String docNo, String date, String docType, String kind, String note) {}
     public record Graph(List<Node> nodes, List<Edge> edges) {}
-    public record Result(List<Doc> ordered, List<Flag> flags, Graph chainOfTitle, int riskScore, String status) {}
+    /**
+     * The 30-year check banks require: title must be traced through uploaded deeds back to required_from, without a break,
+     * and an EC must search from required_from to date. next_document: what to ask for first.
+     */
+    public record ThirtyYears(String requiredFrom, String titleFrom, String titleFromDoc, int titleYears, boolean titleOk,
+                              boolean chainUnbroken, String ecFrom, String ecTo, boolean ecOk, boolean established, String nextDocument) {}
+    public record Result(List<Doc> ordered, List<Flag> flags, Graph chainOfTitle, int riskScore, String status, ThirtyYears thirtyYears) {}
 
     public static final String CRITICAL = "CRITICAL", WARNING = "WARNING";
     private static final Map<String, Integer> WEIGHT = Map.of(CRITICAL, 30, WARNING, 10);
@@ -40,7 +47,11 @@ public class ChainValidator {
     private static final Map<String, String> KIND_LABEL = Map.of("sale", "sale", "gift", "gift/settlement", "mortgage", "mortgage",
             "release", "release of mortgage", "other", "conveyance");
     static final int EC_MAX_AGE_DAYS = 30;
-    private static final Set<String> REQUISITIONS = Set.of("MISSING_DOCUMENT", "EC_MISSING", "DOCUMENT_UNREADABLE", "EC_NOT_CURRENT", "EC_COVERAGE_GAP");
+    private static final Set<String> REQUISITIONS = Set.of("MISSING_DOCUMENT", "EC_MISSING", "DOCUMENT_UNREADABLE", "EC_NOT_CURRENT", "EC_COVERAGE_GAP",
+            "TITLE_UNDER_30_YEARS", "EC_UNDER_30_YEARS");
+    /** Documents still to be obtained, not defects: they hold the status at CONDITIONAL but add nothing to the risk score. */
+    private static final Set<String> UNSCORED = Set.of("TITLE_UNDER_30_YEARS", "EC_UNDER_30_YEARS");
+    static final int TITLE_YEARS = 30;
     private static final Pattern DOC_NO = Pattern.compile("(?<!\\d)(\\d{1,6})\\s*/\\s*((?:19|20)\\d{2})(?!\\d)");
     private static final Map<String, Pattern> PROPERTY_PARTS = new LinkedHashMap<>();
     static {
@@ -107,9 +118,47 @@ public class ChainValidator {
         checkEncumbranceCertificates(readable, chain, reg, asOf, flags);
         checkMortgages(reg, flags);
         checkMissingReferences(readable, reg, anyUnreadable, flags);
+        ThirtyYears thirty = readable.isEmpty() ? null : checkThirtyYears(chain, reg, asOf, flags);
 
-        int score = Math.min(100, flags.stream().mapToInt(f -> WEIGHT.getOrDefault(f.severity(), 0)).sum());
-        return new Result(ordered, flags, graph, score, status(score, flags));
+        int score = Math.min(100, flags.stream().filter(f -> !UNSCORED.contains(f.code())).mapToInt(f -> WEIGHT.getOrDefault(f.severity(), 0)).sum());
+        return new Result(ordered, flags, graph, score, status(score, flags), thirty);
+    }
+
+    /** Title through uploaded deeds, and an EC, for at least 30 years up to asOf. */
+    private ThirtyYears checkThirtyYears(List<Doc> chain, Registry reg, LocalDate asOf, List<Flag> flags) {
+        LocalDate required = asOf.minusYears(TITLE_YEARS);
+        Doc oldest = chain.stream().filter(d -> parseDate(d.facts().date()) != null)
+                .min(Comparator.comparing((Doc d) -> parseDate(d.facts().date()))).orElse(null);
+        LocalDate from = oldest == null ? null : parseDate(oldest.facts().date());
+        boolean titleOk = from != null && !from.isAfter(required);
+        boolean unbroken = flags.stream().noneMatch(f -> "CHAIN_BREAK".equals(f.code()) || "DOUBLE_SALE".equals(f.code()));
+        String next;
+        if (oldest == null) {
+            next = "the title deed of the present owner, and every earlier deed back to " + required.getYear();
+            flags.add(new Flag("TITLE_UNDER_30_YEARS", WARNING, "No dated title deed was uploaded, so title cannot be traced. Upload the "
+                    + "present owner's title deed and the link documents back to at least " + required + " (" + TITLE_YEARS + " years).", List.of()));
+        } else if (!titleOk) {
+            String sellers = oldest.facts().executants().isEmpty() ? "the vendor" : String.join(", ", oldest.facts().executants());
+            next = "the deed by which " + sellers + " acquired the property (before " + label(oldest) + "), and earlier deeds back to " + required.getYear();
+            flags.add(new Flag("TITLE_UNDER_30_YEARS", WARNING, "Title is traced only from " + label(oldest) + " dated " + from + " ("
+                    + Period.between(from, asOf).getYears() + " years). " + TITLE_YEARS + " years are required, back to " + required
+                    + ": upload " + next + ".", List.of(label(oldest))));
+        } else next = unbroken ? null : "the deed that closes the break in the chain (see the chain of title)";
+
+        LocalDate ecFrom = null, ecTo = null;
+        for (Doc ec : reg.ecs) {
+            LocalDate f = parseDate(ec.facts().ecPeriodFrom()), t = parseDate(ec.facts().ecPeriodTo());
+            if (f != null && (ecFrom == null || f.isBefore(ecFrom))) ecFrom = f;
+            if (t != null && (ecTo == null || t.isAfter(ecTo))) ecTo = t;
+        }
+        boolean ecOk = ecFrom != null && !ecFrom.isAfter(required) && ecTo != null && !ecTo.isBefore(asOf.minusDays(EC_MAX_AGE_DAYS));
+        if (ecFrom != null && ecFrom.isAfter(required))
+            flags.add(new Flag("EC_UNDER_30_YEARS", WARNING, "The EC search starts only on " + ecFrom + ". Obtain an EC from " + required
+                    + " or earlier up to date (" + TITLE_YEARS + " years).", reg.ecs.stream().map(ChainValidator::label).toList()));
+        if (next == null && !ecOk) next = "an Encumbrance Certificate from " + required + " to date";
+        return new ThirtyYears(required.toString(), from == null ? null : from.toString(), oldest == null ? null : label(oldest),
+                from == null ? 0 : Period.between(from, asOf).getYears(), titleOk, unbroken,
+                ecFrom == null ? null : ecFrom.toString(), ecTo == null ? null : ecTo.toString(), ecOk, titleOk && unbroken && ecOk, next);
     }
 
     static String status(int score, List<Flag> flags) {

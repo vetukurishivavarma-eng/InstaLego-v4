@@ -33,6 +33,14 @@ public class CaseRecord {
     @Column(columnDefinition = "text")
     public String checklistJson;
 
+    /** Upload-only link for the seller or owner: shows the pending documents and accepts files, nothing else. */
+    @Column(unique = true)
+    public String shareToken;
+
+    /** SBI Title Investigation Report: drafted answers and the owner's and advocate's edits. See TirService. */
+    @Column(columnDefinition = "text")
+    public String tirJson;
+
     /** New documents or a new advocate mean the approved opinion no longer covers this case. */
     public void clearApproval() {
         approvedAt = null;

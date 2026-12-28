@@ -7,10 +7,11 @@ const MAX_MB = 25;
 
 export interface Staged { file: File; tag: Tag }
 
-export default function Uploader({ busy, hasDocuments, onSubmit }: {
+export default function Uploader({ busy, hasDocuments, onSubmit, action = "Verify" }: {
   busy: boolean;
   hasDocuments: boolean;
   onSubmit: (files: Staged[]) => void;
+  action?: string;
 }) {
   const [staged, setStaged] = useState<Staged[]>([]);
   const [over, setOver] = useState(false);
@@ -87,7 +88,7 @@ export default function Uploader({ busy, hasDocuments, onSubmit }: {
           disabled:cursor-not-allowed disabled:opacity-40"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-        {busy ? "Reading documents…" : `Verify ${staged.length || ""} document${staged.length === 1 ? "" : "s"}`}
+        {busy ? "Reading documents…" : `${action} ${staged.length || ""} document${staged.length === 1 ? "" : "s"}`}
       </button>
     </section>
   );

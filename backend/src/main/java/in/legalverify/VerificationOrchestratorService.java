@@ -191,6 +191,7 @@ public class VerificationOrchestratorService {
         ObjectNode a = json.createObjectNode();
         a.set("chain_of_title", json.valueToTree(rules.chainOfTitle()));
         a.set("rule_flags", json.valueToTree(rules.flags()));
+        if (rules.thirtyYears() != null) a.set("thirty_year_check", json.valueToTree(rules.thirtyYears()));
         ArrayNode docList = a.putArray("documents");
         for (var d : rules.ordered())
             docList.addObject().put("file_name", d.fileName()).put("tag", d.tag()).put("doc_type", d.facts().docType())

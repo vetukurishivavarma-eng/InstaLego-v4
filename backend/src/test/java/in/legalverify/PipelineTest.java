@@ -43,6 +43,10 @@ class PipelineTest {
     private VerificationOrchestratorService orchestrator;
     private CaseRecord saved;
     private AdvocateController advocates;
+    private TirController tirs;
+    private ShareController shares;
+    private final AtomicInteger tirDrafts = new AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicReference<String> tirBody = new java.util.concurrent.atomic.AtomicReference<>();
 
     @BeforeEach
     @SuppressWarnings("unchecked")
@@ -59,6 +63,7 @@ class PipelineTest {
                 }
             send(ex, 200, json.writeValueAsString(out));
         });
+        server.createContext("/ocr/api/ocr/tir", ex -> { tirBody.set(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)); send(ex, 200, "PK-docx"); });
         server.createContext("/groq/chat/completions", ex -> { ex.getRequestBody().readAllBytes(); groq.incrementAndGet(); send(ex, 429, "{}"); });
         server.createContext("/cerebras/chat/completions", ex -> {
             JsonNode req = new ObjectMapper().readTree(ex.getRequestBody().readAllBytes());
@@ -66,7 +71,14 @@ class PipelineTest {
             send(ex, 200, chat(Files.readString(MOCKS.resolve(req.at("/messages/1/content").asText() + ".json"))));
         });
         server.createContext("/gemini/chat/completions", ex -> {
-            ex.getRequestBody().readAllBytes();
+            String req = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            if (req.contains("Title Investigation Report")) {
+                tirDrafts.incrementAndGet();
+                send(ex, 200, chat("{\"answers\":{\"b5a\":\"Survey No. 123/4A, Plot No. 17\",\"b28\":\"Mortgage 801/2021 to SBI\",\"b1a\":\"invented branch\"},"
+                        + "\"flow_of_title\":\"It is observed from Document No.1 ...\",\"schedule\":\"All that plot No. 17\","
+                        + "\"c1\":{\"status\":\"certified\",\"ec_period\":\"from 01-01-2005 to 31-03-2024\",\"owner\":\"P. Srinivas\",\"reasons\":\"\"}}"));
+                return;
+            }
             reduce.incrementAndGet();
             send(ex, 200, chat("{\"risk_score\":5,\"status\":\"CLEAR\",\"chronological_summary\":[{\"date\":\"2012-03-14\",\"doc_no\":\"2345/2012\",\"event\":\"Sale to P. Lakshmi\"}],"
                     + "\"critical_red_flags\":[\"Mortgage 801/2021 to SBI is not discharged\"],\"missing_documents_checklist\":[\"Release deed for 801/2021\"],"
@@ -86,6 +98,7 @@ class PipelineTest {
         CaseRepository cases = mock(CaseRepository.class);
         when(cases.save(any())).thenAnswer(i -> saved = i.getArgument(0));
         when(cases.findById(any())).thenAnswer(i -> Optional.ofNullable(saved));
+        when(cases.findByShareToken(any())).thenAnswer(i -> Optional.ofNullable(saved).filter(c -> i.getArgument(0).equals(c.shareToken)));
         when(cases.findByReviewToken(any())).thenAnswer(i -> Optional.ofNullable(saved).filter(c -> i.getArgument(0).equals(c.reviewToken)));
         CaseDocumentRepository documents = mock(CaseDocumentRepository.class);
         when(documents.save(any())).thenAnswer(i -> { docs.add(i.getArgument(0)); return i.getArgument(0); });
@@ -98,7 +111,10 @@ class PipelineTest {
         orchestrator = new VerificationOrchestratorService(router, new ChainValidator(java.time.Clock.fixed(java.time.Instant.parse("2024-04-20T00:00:00Z"), java.time.ZoneOffset.UTC)), redis, json, cases, documents, builder(), base + "/ocr", "");
         controller = new CaseController(cases, orchestrator, new PaymentService("mock", "", "", 499, builder()), json, documents,
                 new DocumentReaderService(documents, router, redis, json));
-        advocates = new AdvocateController(cases, controller, json);
+        TirService tir = new TirService(router, documents, cases, json);
+        advocates = new AdvocateController(cases, controller, json, tir);
+        shares = new ShareController(cases, controller, orchestrator, json);
+        tirs = new TirController(cases, tir, json, builder(), base + "/ocr", "");
     }
 
     @AfterEach
@@ -232,7 +248,8 @@ class PipelineTest {
         JsonNode p = controller.get(id).get("pending_documents");
         assertEquals("received", item(p, "title-deed").get("status").asText());
         assertEquals("2012-sale-deed.pdf", item(p, "title-deed").get("matched_file").asText());
-        assertEquals("received", item(p, "ec").get("status").asText());
+        assertEquals("pending", item(p, "ec").get("status").asText(), "uploaded, but the EC starts in 2005: not 30 years");
+        assertTrue(item(p, "ec").get("note").asText().contains("2005-01-01"));
         assertEquals("pending", item(p, "link-deeds").get("status").asText());
         assertNotNull(item(p, "release"), "the EC shows a mortgage to SBI, so the bank's release is asked for");
         assertTrue(p.get("raised_locked").asInt() > 0 && !p.toString().contains("raised-"), "case-specific items stay locked before payment");
@@ -240,7 +257,7 @@ class PipelineTest {
         JsonNode after = controller.mark(id, "nala", new CaseController.Mark("not_applicable", "Converted in 2010")).get("pending_documents");
         assertEquals("not_applicable", item(after, "nala").get("status").asText());
         assertEquals("Converted in 2010", item(after, "nala").get("note").asText());
-        assertEquals("pending", item(controller.mark(id, "ec", new CaseController.Mark("pending", null)).get("pending_documents"), "ec").get("status").asText(),
+        assertEquals("pending", item(controller.mark(id, "title-deed", new CaseController.Mark("pending", null)).get("pending_documents"), "title-deed").get("status").asText(),
                 "the owner can reject an automatic tick");
         assertEquals(400, assertThrows(org.springframework.web.server.ResponseStatusException.class,
                 () -> controller.mark(id, "ec", new CaseController.Mark("maybe", null))).getStatusCode().value());
@@ -256,6 +273,83 @@ class PipelineTest {
                 raised.get("key").asText()).get("status").asText());
         String pdf = pdfText(controller.report(id).getBody());
         assertTrue(pdf.contains("Pending documents") && pdf.contains("[n/a] NALA"), pdf);
+    }
+
+    @Test
+    void sbiTitleInvestigationReportIsDraftedEditedAndSignedWithTheOpinion() throws Exception {
+        UUID id = UUID.fromString(controller.create().get("case_id").asText());
+        orchestrator.addDocuments(saved, List.of(upload("2012-sale-deed", "SALE_DEED"), upload("2019-gift-deed-survey-typo", "OTHER"), upload("2024-ec", "EC")));
+        assertEquals(402, assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> tirs.get(id)).getStatusCode().value());
+        controller.confirm(id, null);
+
+        JsonNode t = tirs.get(id);
+        assertEquals(1, tirDrafts.get());
+        assertEquals("Survey No. 123/4A, Plot No. 17", answer(t, "b5a"));
+        assertEquals("Not furnished.", answer(t, "b1a"), "bank details come from the owner, never from the AI");
+        assertEquals("not_certified", t.get("c1_status").asText(), "the AI may not certify a DEFECTIVE title");
+        assertEquals(TirTemplate.TBV, answer(t, "b12"), "unanswered questions say so");
+        assertEquals(3, t.get("documents").size());
+        assertEquals("14.03.2012", t.at("/documents/0/1").asText());
+        tirs.get(id);
+        assertEquals(1, tirDrafts.get(), "drafted once per analysis");
+
+        tirs.details(id, new TirController.Details(Map.of("branch", "SBI, Gajuwaka", "borrower", "P. Srinivas", "place", "Visakhapatnam", "hack", "x")));
+        assertEquals("SBI, Gajuwaka", answer(tirs.get(id), "b1a"));
+
+        String token = advocates.name(id, new AdvocateController.Advocate("K. Ramesh Babu", "AP/1234/2010", "Gajuwaka")).at("/advocate/review_token").asText();
+        advocates.editTir(token, new AdvocateController.TirEdit(Map.of("b12", "There is a gift deed 4412/2019 in the chain.", "c1_reasons", "Survey number mismatch"), null));
+        tirs.redraft(id);
+        assertEquals("There is a gift deed 4412/2019 in the chain.", answer(tirs.get(id), "b12"), "a redraft keeps the advocate's edits");
+
+        byte[] draft = tirs.word(id).getBody();
+        assertEquals("PK-docx", new String(draft, StandardCharsets.UTF_8));
+        JsonNode sent = json.readTree(tirBody.get());
+        assertFalse(sent.get("approved").asBoolean());
+        assertFalse(sent.has("advocate"), "no advocate name on an unapproved TIR");
+
+        advocates.approve(token, new AdvocateController.Approval(List.of(new AdvocateController.Section("Conclusion", "Not marketable.")), List.of(), true));
+        tirs.word(id);
+        sent = json.readTree(tirBody.get());
+        assertTrue(sent.get("approved").asBoolean());
+        assertEquals("K. Ramesh Babu", sent.at("/advocate/name").asText());
+        assertEquals(409, assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> tirs.redraft(id)).getStatusCode().value());
+
+        advocates.editTir(token, new AdvocateController.TirEdit(Map.of("b38", "Obtain the rectification deed."), null));
+        assertFalse(tirs.get(id).get("approved").asBoolean(), "editing after approval withdraws it");
+    }
+
+    @Test
+    void thirtyYearCheckDrivesTheRequestSentToTheSeller() throws Exception {
+        UUID id = UUID.fromString(controller.create().get("case_id").asText());
+        orchestrator.addDocuments(saved, List.of(upload("2012-sale-deed", "SALE_DEED"), upload("2024-ec", "EC")));
+        JsonNode v = controller.get(id);
+        JsonNode t = v.get("thirty_year_check");
+        assertFalse(t.get("established").asBoolean());
+        assertEquals("1994-04-20", t.get("required_from").asText());
+        assertEquals("2012-03-14", t.get("title_from").asText());
+        assertFalse(t.get("ec_ok").asBoolean(), "the EC searches from 2005 only");
+        JsonNode link = item(v.get("pending_documents"), "link-deeds");
+        assertEquals("pending", link.get("status").asText());
+        assertTrue(link.get("title").asText().contains("1994") && link.get("note").asText().contains("Traced only from 2012-03-14"), link.toString());
+        JsonNode ec = item(v.get("pending_documents"), "ec");
+        assertEquals("pending", ec.get("status").asText(), "an EC that does not reach back 30 years does not tick the item");
+
+        String token = shares.share(id).get("token");
+        assertEquals(token, shares.share(id).get("token"), "one link per case");
+        JsonNode pub = shares.pending(token);
+        assertTrue(pub.toString().contains("Link documents back to 1994"));
+        assertFalse(pub.toString().contains("risk") || pub.toString().contains("SRINIVAS") || pub.toString().contains("note"), "the seller sees only what to send: " + pub);
+        JsonNode after = shares.upload(token, List.of(new org.springframework.mock.web.MockMultipartFile("files", "2019-gift-deed-survey-typo.pdf",
+                "application/pdf", bytes("2019-gift-deed-survey-typo"))), List.of("LINK_DEED"));
+        assertEquals(3, docs.size(), "the seller's upload joins the case");
+        assertTrue(after.get("received").asInt() >= pub.get("received").asInt());
+        shares.withdraw(id);
+        assertEquals(404, assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> shares.pending(token)).getStatusCode().value());
+    }
+
+    private static String answer(JsonNode tir, String key) {
+        for (JsonNode r : tir.get("rows")) if (r.get("key").asText().equals(key)) return r.get("answer").asText();
+        return null;
     }
 
     private static JsonNode item(JsonNode pending, String key) {

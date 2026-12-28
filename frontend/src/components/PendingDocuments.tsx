@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, ChevronDown, ClipboardList, FileCheck2, Lock, MinusCircle, Upload } from "lucide-react";
+import { Check, ChevronDown, ClipboardList, Copy, FileCheck2, Lock, MessageCircle, MinusCircle, Upload } from "lucide-react";
 import { api, type CaseView, type ChecklistItem, type ChecklistStatus } from "../api";
 
 const PRIORITY_STYLE: Record<string, string> = {
@@ -61,6 +61,8 @@ export default function PendingDocuments({ view, onChange, onUnlock }: { view: C
         <div className="h-2 overflow-hidden rounded-full bg-paper"><div className="h-full rounded-full bg-clear transition-all" style={{ width: `${pct}%` }} /></div>
         <p className="mt-1 text-xs text-muted">{p.received} received · {p.total - p.pending - p.received} not applicable · {p.pending} pending, of {p.total}</p>
       </div>
+
+      {p.pending > 0 && <AskOnWhatsApp view={view} />}
 
       {p.raised_locked > 0 && (
         <button type="button" onClick={onUnlock} className="mt-3 flex w-full items-center gap-2 rounded-lg border border-navy/30 bg-navy/5 px-3 py-2 text-left text-sm">
@@ -148,5 +150,79 @@ function NoteBox({ item, disabled, onSave }: { item: ChecklistItem; disabled: bo
         onChange={(e) => setNote(e.target.value)} className="min-w-0 flex-1 rounded border border-rule bg-card px-2 py-1" />
       <button type="submit" disabled={disabled || note === (item.note ?? "")} className="rounded border border-navy px-2 py-1 font-medium text-navy disabled:opacity-40">Save</button>
     </form>
+  );
+}
+
+const RANK: Record<string, number> = { Critical: 0, Important: 1, "If applicable": 2, Normal: 3 };
+
+/** One message listing what is still needed, with a private upload link, sent from the user's own WhatsApp. */
+function AskOnWhatsApp({ view }: { view: CaseView }) {
+  const [phone, setPhone] = useState("");
+  const [link, setLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const items = (view.pending_documents?.items ?? []).filter((i) => i.status === "pending" && i.priority !== "If applicable")
+    .sort((a, b) => (RANK[a.priority] ?? 9) - (RANK[b.priority] ?? 9));
+
+  async function uploadLink() {
+    if (link) return link;
+    const { token } = await api.share(view.case_id);
+    const url = `${location.origin}${location.pathname}#/send/${token}`;
+    setLink(url);
+    return url;
+  }
+
+  function message(url: string) {
+    const lines = items.slice(0, 20).map((i, n) => `${n + 1}. ${i.title}`);
+    const more = items.length > 20 ? `\n...and ${items.length - 20} more on the link.` : "";
+    return `Namaste. For the legal verification of the property, please send these documents:\n\n${lines.join("\n")}${more}\n\n`
+      + `Upload them here (clear photos or PDFs): ${url}\nOr reply on WhatsApp with clear photos. Thank you.`;
+  }
+
+  async function send() {
+    setError(null);
+    try {
+      const text = message(await uploadLink());
+      const digits = phone.replace(/\D/g, "");
+      const to = digits.length === 10 ? `91${digits}` : digits;
+      window.open(`https://wa.me/${to}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  async function copy() {
+    setError(null);
+    try {
+      await navigator.clipboard.writeText(message(await uploadLink()));
+      setCopied(true);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  return (
+    <div className="mt-3 rounded-lg border border-[#25D366]/40 bg-[#25D366]/5 p-3">
+      <p className="flex items-center gap-2 text-sm font-medium"><MessageCircle className="h-4 w-4 text-[#128C7E]" aria-hidden /> Ask for the {items.length} pending documents on WhatsApp</p>
+      <p className="mt-0.5 text-xs text-muted">The message lists them and includes a private upload link. The link shows only this list: never the report or its findings.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <label className="sr-only" htmlFor="wa-phone">Seller's WhatsApp number</label>
+        <input id="wa-phone" inputMode="tel" placeholder="Seller's number (optional)" value={phone} onChange={(e) => setPhone(e.target.value)}
+          className="min-w-0 flex-1 rounded-md border border-rule bg-card px-2 py-1.5 text-sm" />
+        <button type="button" onClick={send} className="inline-flex items-center gap-1.5 rounded-md bg-[#128C7E] px-3 py-1.5 text-sm font-medium text-white">
+          <MessageCircle className="h-4 w-4" aria-hidden /> Send on WhatsApp
+        </button>
+        <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-md border border-rule bg-card px-3 py-1.5 text-sm">
+          <Copy className="h-4 w-4" aria-hidden /> {copied ? "Copied" : "Copy message"}
+        </button>
+      </div>
+      {link && (
+        <p className="mt-2 text-xs text-muted">
+          Upload link: <span className="break-all">{link}</span>{" "}
+          <button type="button" className="text-navy underline" onClick={async () => { await api.unshare(view.case_id); setLink(null); setCopied(false); }}>Withdraw link</button>
+        </p>
+      )}
+      {error && <p className="mt-1 text-xs text-defect" role="alert">{error}</p>}
+    </div>
   );
 }

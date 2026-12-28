@@ -11,8 +11,12 @@ import AdvocatePanel from "./components/AdvocatePanel";
 import ReviewPage from "./components/ReviewPage";
 import ConvertPage from "./components/ConvertPage";
 import PendingDocuments from "./components/PendingDocuments";
+import ThirtyYearCheck from "./components/ThirtyYearCheck";
+import TirPanel from "./components/TirPanel";
+import SharePage from "./components/SharePage";
 
 const reviewFromHash = () => /^#\/review\/([A-Za-z0-9_-]{20,})$/.exec(location.hash)?.[1] ?? null;
+const shareFromHash = () => /^#\/send\/([A-Za-z0-9_-]{20,})$/.exec(location.hash)?.[1] ?? null;
 const caseFromHash = () => /^#\/case\/([0-9a-f-]{36})$/i.exec(location.hash)?.[1] ?? null;
 
 export default function App() {
@@ -24,6 +28,8 @@ export default function App() {
   }, []);
   const review = reviewFromHash();
   if (review) return <Shell><ReviewPage token={review} /></Shell>;
+  const send = shareFromHash();
+  if (send) return <Shell><SharePage token={send} /></Shell>;
   if (hash === "#/convert") return <Shell><ConvertPage /></Shell>;
   return <CaseApp />;
 }
@@ -164,10 +170,12 @@ function CaseApp() {
 
           {view && analysed ? (
             <>
+              {view.thirty_year_check && <ThirtyYearCheck check={view.thirty_year_check} />}
               <RiskScore score={view.risk_score ?? 0} status={view.status!} redFlags={view.red_flag_count ?? 0} missing={view.missing_document_count ?? 0} />
               <PendingDocuments view={view} onChange={setView} onUnlock={() => setCheckout(true)} />
               <ChainOfTitle nodes={view.chain_of_title?.nodes ?? []} edges={view.chain_of_title?.edges ?? []} />
               <Report view={view} onUnlock={() => setCheckout(true)} />
+              {view.paid && <TirPanel view={view} />}
               {view.paid && <AdvocatePanel view={view} onChange={setView} />}
               <LineReader caseId={view.case_id} refresh={docs.length} />
             </>

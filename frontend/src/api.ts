@@ -39,7 +39,23 @@ export interface CaseView {
   requisitions?: string[]; // the advocate's, once approved
   advocate?: Advocate;
   pending_documents?: Checklist;
+  thirty_year_check?: ThirtyYears;
 }
+
+export interface ThirtyYears {
+  required_from: string; title_from: string | null; title_from_doc: string | null; title_years: number; title_ok: boolean;
+  chain_unbroken: boolean; ec_from: string | null; ec_to: string | null; ec_ok: boolean; established: boolean; next_document: string | null;
+}
+
+export interface TirRow { key: string; section: "B" | "X"; no: string; question: string; answer: string; from_details: boolean }
+export interface TirDetails { branch?: string; reference?: string; borrower?: string; loan_type?: string; loan_value?: string; place?: string }
+export interface Tir {
+  approved: boolean; details: TirDetails; rows: TirRow[]; answered: number; to_verify: number; draft_error?: string;
+  flow_of_title: string; schedule: string; c1_status: "certified" | "not_certified"; c1_ec_period: string; c1_encumbrances: string;
+  c1_minor: string; c1_owner: string; c1_reasons: string; documents: string[][]; flow_chart: string[][]; edited: string[];
+  advocate?: { name: string; enrolment: string; approved_at: string | null };
+}
+export interface SharedRequest { pending: { title: string; where: string; priority: string }[]; received: number; total: number }
 
 export type ChecklistStatus = "pending" | "received" | "not_applicable";
 export interface ChecklistItem {
@@ -106,6 +122,22 @@ export const api = {
     call<Review>(`/review/${token}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, "/api"),
   mark: (id: string, key: string, status: ChecklistStatus, note: string) =>
     call<CaseView>(`/${id}/checklist/${encodeURIComponent(key)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status, note }) }),
+  tir: (id: string) => call<Tir>(`/${id}/tir`),
+  tirDetails: (id: string, details: TirDetails) =>
+    call<Tir>(`/${id}/tir/details`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ details }) }),
+  tirRedraft: (id: string) => call<Tir>(`/${id}/tir/redraft`, { method: "POST" }),
+  tirWordUrl: (id: string) => `/api/cases/${id}/tir/word`,
+  reviewTir: (token: string) => call<Tir>(`/review/${token}/tir`, undefined, "/api"),
+  editReviewTir: (token: string, answers: Record<string, string>, details?: TirDetails) =>
+    call<Tir>(`/review/${token}/tir`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers, details }) }, "/api"),
+  share: (id: string) => call<{ token: string }>(`/${id}/share`, { method: "POST" }),
+  unshare: (id: string) => call<{ token: string }>(`/${id}/share`, { method: "DELETE" }),
+  shared: (token: string) => call<SharedRequest>(`/share/${token}`, undefined, "/api"),
+  sharedUpload(token: string, files: { file: File; tag: Tag }[]) {
+    const form = new FormData();
+    files.forEach(({ file, tag }) => { form.append("files", file); form.append("tags", tag); });
+    return call<SharedRequest>(`/share/${token}/documents`, { method: "POST", body: form }, "/api");
+  },
   files: (id: string) => call<CaseFile[]>(`/${id}/files`),
   read: (id: string, fileId: number) => call<Reading>(`/${id}/files/${fileId}/read`, { method: "POST" }),
   reading: (id: string, fileId: number) => call<Reading>(`/${id}/files/${fileId}/reading`),

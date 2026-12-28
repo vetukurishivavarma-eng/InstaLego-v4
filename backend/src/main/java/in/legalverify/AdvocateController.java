@@ -32,8 +32,10 @@ public class AdvocateController {
     private final CaseRepository cases;
     private final CaseController caseController;
     private final ObjectMapper json;
+    private final TirService tir;
 
-    public AdvocateController(CaseRepository cases, CaseController caseController, ObjectMapper json) {
+    public AdvocateController(CaseRepository cases, CaseController caseController, ObjectMapper json, TirService tir) {
+        this.tir = tir;
         this.cases = cases;
         this.caseController = caseController;
         this.json = json;
@@ -94,10 +96,38 @@ public class AdvocateController {
         sections.forEach(s -> op.addObject().put("heading", s.heading() == null ? "" : s.heading().strip()).put("body", s.body().strip()));
         ArrayNode req = approved.putArray("requisitions");
         if (body.requisitions() != null) body.requisitions().stream().filter(r -> r != null && !r.isBlank()).map(String::strip).forEach(req::add);
+        if (c.tirJson != null) approved.set("tir", tir.snapshot(c)); // the TIR is signed together with the opinion
         c.approvedJson = json.writeValueAsString(approved);
         c.approvedAt = Instant.now();
         cases.save(c);
         return review(token);
+    }
+
+    /** The TIR for the advocate to edit; drafted on first opening. */
+    @GetMapping("/review/{token}/tir")
+    public JsonNode reviewTir(@PathVariable String token) {
+        CaseRecord c = byToken(token);
+        tir.ensureDrafted(c, false);
+        return tir.view(c, null).put("approved", c.approved());
+    }
+
+    public record TirEdit(java.util.Map<String, String> answers, java.util.Map<String, String> details) {}
+
+    /** Saving changes after approval withdraws it: the advocate approves the TIR and opinion again. */
+    @PutMapping("/review/{token}/tir")
+    public JsonNode editTir(@PathVariable String token, @RequestBody TirEdit body) {
+        CaseRecord c = byToken(token);
+        String before = c.tirJson;
+        try {
+            tir.edit(c, body == null ? null : body.answers(), body == null ? null : body.details());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+        if (c.approved() && !java.util.Objects.equals(before, c.tirJson)) {
+            c.clearApproval();
+            cases.save(c);
+        }
+        return tir.view(c, null).put("approved", c.approved());
     }
 
     ObjectNode advocate(CaseRecord c) {

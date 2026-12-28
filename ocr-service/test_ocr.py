@@ -140,6 +140,31 @@ def test_convert_to_word_with_mark():
     assert client.post("/api/ocr/convert", files=[("file", ("x.docx", b"hi", "application/octet-stream"))]).status_code == 415
 
 
+def test_tir_word_layout():
+    import docx, io
+    from tir import build_tir
+    rows = [{"key": "b1a", "section": "B", "no": "1.", "question": "(a) Name of the Branch", "answer": "SBI, Gajuwaka"},
+            {"key": "x01", "section": "X", "no": "01", "question": "Who is competent", "answer": "NA"}]
+    base = {"rows": rows, "details": {"place": "Visakhapatnam", "reference": "R/1"}, "documents": [["1", "14.03.2012", "Sale Deed No. 2345/2012", "Copy", "No"]],
+            "flow_of_title": "It is observed from Document No.1 ...", "flow_chart": [["1", "14.03.2012", "2345/2012 Sale", "Executant: A\nClaimant: B", "200 sq yds"]],
+            "schedule": "All that plot ...", "c1_reasons": "EC missing"}
+    draft = build_tir(dict(base, approved=False))
+    text = "\n".join(p.text for p in docx.Document(io.BytesIO(draft)).paragraphs)
+    assert "DRAFT" in text and "CERTIFICATE OF TITLE NOT ISSUED" in text and "EC missing" in text
+    assert b"InstalegoWatermark" in _part(draft, "word/header1.xml")
+    signed = build_tir(dict(base, approved=True, date="01-01-2027", advocate={"name": "K. Ramesh Babu", "enrolment": "AP/1/2010", "address": "Vizag"},
+                            certificate=["1. I have examined ..."]))
+    d = docx.Document(io.BytesIO(signed))
+    text = "\n".join(p.text for p in d.paragraphs) + "\n".join(c.text for t in d.tables for r in t.rows for c in r.cells)
+    assert "K. Ramesh Babu" in text and "I have examined" in text and "NOT REVIEWED" not in text and "SBI, Gajuwaka" in text
+    assert b"InstalegoWatermark" not in _part(signed, "word/header1.xml")
+
+
+def _part(docx_bytes, name):
+    import zipfile, io
+    return zipfile.ZipFile(io.BytesIO(docx_bytes)).read(name)
+
+
 def test_number_repairs():
     from numfix import repair
     text, fixes = repair("ఉత్తర - దక్షిణలకు : 66 అడుగులు (16.764 మీటర్లు)\n"
@@ -174,5 +199,6 @@ if __name__ == "__main__":
     test_token_required_when_set()
     test_convert_to_word_with_mark()
     test_number_repairs()
+    test_tir_word_layout()
     test_reread_keeps_number_shape()
     print("ok")

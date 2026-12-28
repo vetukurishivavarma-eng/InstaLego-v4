@@ -62,7 +62,7 @@ class ChainValidatorTest {
         var b = new DocFacts("Sale Deed", "20/2010", "2010-01-01", List.of("C. Narayana"), List.of("D. Rani"),
                 "Sy. No. 5", null, null, List.of(), List.of(), List.of());
         var r = new ChainValidator().validate(List.of(new ChainValidator.Doc("a", "SALE_DEED", a), new ChainValidator.Doc("b", "SALE_DEED", b)));
-        assertEquals(List.of("CHAIN_BREAK", "EC_MISSING"), r.flags().stream().map(ChainValidator.Flag::code).toList());
+        assertEquals(List.of("CHAIN_BREAK", "EC_MISSING", "TITLE_UNDER_30_YEARS"), r.flags().stream().map(ChainValidator.Flag::code).toList());
         assertEquals("CONDITIONAL", r.status());
         assertTrue(r.chainOfTitle().edges().stream().anyMatch(e -> e.kind().equals("break")));
     }
@@ -84,7 +84,31 @@ class ChainValidatorTest {
         var a = new DocFacts("Sale Deed", "1/2012", "2012-01-01", List.of("A Rao"), List.of("B Devi"), "Plot 17, Survey 123/4A", null, null, List.of(), List.of(), List.of());
         var b = new DocFacts("Gift Deed", "2/2019", "2019-01-01", List.of("B Devi"), List.of("C Rao"), "Sy.No: 123/A4, Plot No. 17, Patta No. 5521", null, null, List.of(), List.of(), List.of());
         var flags = new ChainValidator().validate(List.of(new ChainValidator.Doc("a", "SALE_DEED", a), new ChainValidator.Doc("b", "OTHER", b))).flags();
-        assertEquals(List.of("PROPERTY_ID_MISMATCH", "EC_MISSING"), flags.stream().map(ChainValidator.Flag::code).toList(), flags.toString());
+        assertEquals(List.of("PROPERTY_ID_MISMATCH", "EC_MISSING", "TITLE_UNDER_30_YEARS"), flags.stream().map(ChainValidator.Flag::code).toList(), flags.toString());
         assertTrue(flags.get(0).message().startsWith("Survey No."), "plot 17 matches; only the survey number differs");
+    }
+
+    @Test
+    void thirtyYearsOfTitleAndEcAreRequired() {
+        java.time.LocalDate asOf = java.time.LocalDate.of(2024, 4, 20);
+        var old = new ChainValidator.Doc("1990.pdf", "LINK_DEED", new DocFacts("Sale Deed", "100/1990", "1990-05-01", List.of("A Rao"), List.of("B Rao"),
+                "Survey No. 5", "200 sq yds", "1000", List.of(), List.of(), List.of()));
+        var now = new ChainValidator.Doc("2012.pdf", "SALE_DEED", new DocFacts("Sale Deed", "200/2012", "2012-03-14", List.of("B Rao"), List.of("C Rao"),
+                "Survey No. 5", "200 sq yds", "5000", List.of(), List.of(), List.of("100/1990")));
+        var ec = new ChainValidator.Doc("ec.pdf", "EC", new DocFacts("Encumbrance Certificate", "EC/1", "2024-04-10", List.of(), List.of(), "Survey No. 5",
+                "200 sq yds", null, List.of(), List.of(), List.of("100/1990", "200/2012"), "2000-01-01", "2024-04-01",
+                List.of(new DocFacts.EcRow("200/2012", "2012-03-14", "Sale", "B Rao", "C Rao", "200 sq yds", null))));
+
+        var shortTitle = new ChainValidator().validate(List.of(now), asOf);
+        assertFalse(shortTitle.thirtyYears().titleOk());
+        assertEquals(12, shortTitle.thirtyYears().titleYears());
+        assertTrue(shortTitle.thirtyYears().nextDocument().contains("B Rao acquired the property"), shortTitle.thirtyYears().nextDocument());
+        assertNotEquals("CLEAR", shortTitle.status());
+
+        var full = new ChainValidator().validate(List.of(old, now, ec), asOf).thirtyYears();
+        assertTrue(full.titleOk() && full.chainUnbroken(), full.toString());
+        assertFalse(full.ecOk(), "the EC starts in 2000, not 1994");
+        assertFalse(full.established());
+        assertTrue(full.nextDocument().startsWith("an Encumbrance Certificate from 1994-04-20"), full.nextDocument());
     }
 }
