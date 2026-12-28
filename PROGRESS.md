@@ -127,7 +127,7 @@ Separate from D:\INSTALEGO and ~/landtitle-diligence-engine by user's choice (op
 
 ## 2026-12-28 Telugu OCR on a real phone (CamScanner) scan
 - First real deed tested (3 pages, owner's document; NOT in the repo, the repo is public). Ground truth: 96 numbers, 58 key words.
-  Before: 70/96 numbers right (survey 91 -> 01, plot 13 -> 18/19, 55 -> 66, 33 -> 388). After: 84/96, words 51 -> 53/58.
+  Before: 70/96 numbers right (survey 91 -> 01, plot 13 -> 18/19, 55 -> 66, 33 -> 388). After: 85/96, words 51 -> 53/58.
 - Cause: bold deed digits at ~30 px; the Telugu model confuses 3/8, 5/6, 0/9. Image tuning (dpi, binarise, psm) only +-5.
 - Changes (ocr-service): (1) despeckle only pages measured as speckled (speckle() > 0.2; clean scans 0.04-0.16, salt-and-pepper
   0.28), (2) two-pass: Tesseract TSV word boxes, every number-like word run re-read 2x enlarged by the eng model with a digit
