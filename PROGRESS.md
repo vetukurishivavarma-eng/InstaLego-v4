@@ -124,3 +124,15 @@ Separate from D:\INSTALEGO and ~/landtitle-diligence-engine by user's choice (op
   Its SHA-256 is in frontend/public/.well-known/assetlinks.json; without that file live, Chrome shows a URL bar in the app.
 - If the site URL changes, update siteUrl in android/app/build.gradle, rebuild, and serve assetlinks.json on the new host.
 - Build: sdk.dir in android/local.properties, then `gradle assembleRelease` (needs dl.google.com for the SDK).
+
+## 2026-12-28 Telugu OCR on a real phone (CamScanner) scan
+- First real deed tested (3 pages, owner's document; NOT in the repo, the repo is public). Ground truth: 96 numbers, 58 key words.
+  Before: 70/96 numbers right (survey 91 -> 01, plot 13 -> 18/19, 55 -> 66, 33 -> 388). After: 84/96, words 51 -> 53/58.
+- Cause: bold deed digits at ~30 px; the Telugu model confuses 3/8, 5/6, 0/9. Image tuning (dpi, binarise, psm) only +-5.
+- Changes (ocr-service): (1) despeckle only pages measured as speckled (speckle() > 0.2; clean scans 0.04-0.16, salt-and-pepper
+  0.28), (2) two-pass: Tesseract TSV word boxes, every number-like word run re-read 2x enlarged by the eng model with a digit
+  whitelist, accepted only with the same digit count and separators, (3) numfix.py: Telugu numerals -> ASCII, "244. 444" joined,
+  "R8." -> "Rs.", and feet/metres + sq yd/sq m pairs on a line cross-checked: one confusable digit changed only if that makes
+  the pair agree. Every change is returned in extract()["number_fixes"] with the reason.
+- Still wrong on that deed: 98/4 read 08/1 on one page (right on another: rules engine flags), amounts like 6,17,500 -> 6,17,600
+  (no pair to check). Next: show number_fixes in the line reader; amount cross-checks (stamp duty %, totals).

@@ -140,6 +140,30 @@ def test_convert_to_word_with_mark():
     assert client.post("/api/ocr/convert", files=[("file", ("x.docx", b"hi", "application/octet-stream"))]).status_code == 415
 
 
+def test_number_repairs():
+    from numfix import repair
+    text, fixes = repair("ఉత్తర - దక్షిణలకు : 66 అడుగులు (16.764 మీటర్లు)\n"
+                         "కొలతలు అనగా 244. 444 చదరపు గజములు (204.85చ॥మీ॥లు)\n"
+                         "తూర్పు - పడమరలకు మధ్యలో : 120 అడుగులు (36.676 మీటర్లు)\n"
+                         "Site 1) 244.444 చ॥గ॥ R8.5,000/- ౧౨ \n"
+                         "40 అడుగులు (12.192 మీటర్లు) and 1099 Sq. Yds. or 918.764 Sq. Mts.")
+    lines = text.splitlines()
+    assert lines[0].endswith("55 అడుగులు (16.764 మీటర్లు)"), lines[0]
+    assert "244.444 చదరపు గజములు (204.35" in lines[1], lines[1]
+    assert "120 అడుగులు (36.576" in lines[2], lines[2]
+    assert "Rs.5,000/-" in lines[3] and "12" in lines[3], lines[3]
+    assert lines[4] == "40 అడుగులు (12.192 మీటర్లు) and 1099 Sq. Yds. or 918.764 Sq. Mts.", "consistent pairs are left alone"
+    assert [(f["from"], f["to"]) for f in fixes] == [("66", "55"), ("204.85", "204.35"), ("36.676", "36.576")], fixes
+    _, none = repair("33 అడుగులు వెడల్పు గల రోడ్డు; సర్వే నెం. 08/1")  # no pair to check against: never guessed
+    assert none == []
+
+
+def test_reread_keeps_number_shape():
+    from app import _shape
+    assert _shape("21-06-2023") != _shape("2106200"), "a re-read that drops the dashes of a date is refused"
+    assert _shape("(16.764") == _shape("16.764)") and _shape("66") == _shape("55")
+
+
 if __name__ == "__main__":
     test_masking()
     test_doubled_telugu_signs_collapse()
@@ -149,4 +173,6 @@ if __name__ == "__main__":
     test_noisy_telugu_scan()
     test_token_required_when_set()
     test_convert_to_word_with_mark()
+    test_number_repairs()
+    test_reread_keeps_number_shape()
     print("ok")

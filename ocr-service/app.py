@@ -1,16 +1,20 @@
 """OCR + sanitisation service: PDF/JPG/PNG in, cleaned masked text out."""
+import csv
 import hashlib
 import hmac
 import io
 import os
+import re
 import subprocess
+import tempfile
 import threading
 
 import pymupdf
 from fastapi import FastAPI, Form, Header, HTTPException, Response, UploadFile
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageFilter
 
 from clean import clean, numbered_lines
+from numfix import TEL_DIGITS, repair
 from word import build_docx, ocr_paragraphs, text_layer_paragraphs
 
 MAX_BYTES = int(os.getenv("OCR_MAX_FILE_MB", "25")) * 1024 * 1024
@@ -32,14 +36,15 @@ _ocr = None
 _ocr_lock = threading.Lock()  # ponytail: one OCR at a time (Paddle isn't thread-safe, 512 MB can't hold two); run more replicas to scale
 
 
-def _ocr_page(page: pymupdf.Page) -> str:
+def _ocr_page(page: pymupdf.Page) -> tuple[str, list[dict]]:
+    """Scanned page -> (text, number fixes). Fixes are the arithmetic-justified repairs from numfix, reported to the caller."""
     if OCR_ENGINE == "paddle":
         pix = page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csRGB)
         with _ocr_lock:
-            return _paddle(pix)
+            return repair(_paddle(pix))
     png = preprocess(page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csGRAY).tobytes("png"))
     with _ocr_lock:
-        return _tesseract(png)
+        return repair(_tesseract(png))
 
 
 def _skew_angle(img: Image.Image) -> float:
@@ -55,10 +60,25 @@ def _skew_angle(img: Image.Image) -> float:
     return best_a
 
 
+SPECKLE_THRESHOLD = float(os.getenv("OCR_SPECKLE_THRESHOLD", "0.2"))
+
+
+def speckle(img: Image.Image) -> float:
+    """Share of dark pixels that are isolated dots (removed by a 3px median). Clean phone/CamScanner pages measure 0.04-0.16,
+    salt-and-pepper photocopies ~0.28. Despeckling a clean page blurs bold digits (3 -> 8), so only noisy pages get it."""
+    small = img.resize((max(1, img.width // 2), max(1, img.height // 2)))
+    dark = small.point(lambda v: 255 if v < 128 else 0)
+    lost = ImageChops.subtract(dark, dark.filter(ImageFilter.MedianFilter(3)))
+    return sum(lost.histogram()[1:]) / max(1, sum(dark.histogram()[1:]))
+
+
 def preprocess(png: bytes) -> bytes:
-    """Scanned page -> despeckled, deskewed greyscale PNG. Phone/scanner noise and a 1-2 degree tilt
-    roughly double Tesseract's Telugu error rate (see PROGRESS.md 2026-12-14)."""
-    img = Image.open(io.BytesIO(png)).convert("L").filter(ImageFilter.MedianFilter(OCR_DESPECKLE))
+    """Scanned page -> greyscale PNG, despeckled only if the page is speckled, then deskewed. Noise and a 1-2 degree tilt
+    roughly double Tesseract's Telugu error rate (PROGRESS.md 2026-12-14); despeckling clean real scans costs ~4% of numbers
+    (PROGRESS.md 2026-12-28)."""
+    img = Image.open(io.BytesIO(png)).convert("L")
+    if OCR_DESPECKLE > 1 and speckle(img) > SPECKLE_THRESHOLD:
+        img = img.filter(ImageFilter.MedianFilter(OCR_DESPECKLE))
     angle = _skew_angle(img)
     if angle:
         img = img.rotate(angle, resample=Image.BICUBIC, fillcolor=255)
@@ -67,17 +87,92 @@ def preprocess(png: bytes) -> bytes:
     return out.getvalue()
 
 
-def _tesseract(png: bytes) -> str:
-    cmd = [TESSERACT_CMD, "stdin", "stdout", "-l", TESSERACT_LANGS, "--psm", TESSERACT_PSM]
-    if TESSDATA_DIR:
-        cmd += ["--tessdata-dir", TESSDATA_DIR]
+def _run_tesseract(args: list[str], stdin: bytes | None = None) -> str:
+    cmd = [TESSERACT_CMD, *args] + (["--tessdata-dir", TESSDATA_DIR] if TESSDATA_DIR else [])
     try:
-        r = subprocess.run(cmd, input=png, capture_output=True, timeout=180)
+        r = subprocess.run(cmd, input=stdin, capture_output=True, timeout=180)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise HTTPException(500, f"OCR engine failed: {e}")
     if r.returncode != 0:
         raise HTTPException(500, f"OCR engine failed: {r.stderr.decode(errors='replace')[:300]}")
     return r.stdout.decode("utf-8", errors="replace")
+
+
+HAS_DIGIT = re.compile(r"[0-9౦-౯]")
+NUMBER_WORD = re.compile(r"^[(\[]?[0-9][0-9.,/\-]*[)\]]?[.,;:]?$")
+NUMBER_REREAD = os.getenv("OCR_NUMBER_REREAD", "1") == "1"
+
+
+def _tesseract(png: bytes) -> str:
+    """Pass 1: tel+eng reads the page with word boxes. Pass 2: every run of number-like words is cropped, enlarged 2x and
+    re-read by the English model restricted to digits; in bold deed fonts the Telugu model confuses 3/8 and 5/6 far more.
+    Measured on a real phone-scanned deed (3 pages, 96 numbers): 70 read right before, 79 after; numfix brings it to 85."""
+    tsv = _run_tesseract(["stdin", "stdout", "-l", TESSERACT_LANGS, "--psm", TESSERACT_PSM, "-c", "tessedit_create_tsv=1"], png)
+    rows = [r for r in csv.DictReader(io.StringIO(tsv), delimiter="\t", quoting=csv.QUOTE_NONE)
+            if r.get("level") == "5" and (r.get("text") or "").strip()]
+    lines: dict[tuple, list[dict]] = {}
+    for r in rows:
+        lines.setdefault((int(r["block_num"]), int(r["par_num"]), int(r["line_num"])), []).append(r)
+    if NUMBER_REREAD:
+        _reread_numbers(Image.open(io.BytesIO(png)), lines)
+    out, last = [], None
+    for key, line in sorted(lines.items()):
+        if last is not None and key[:2] != last:
+            out.append("")  # paragraph break, as in Tesseract's plain-text output
+        out.append(" ".join(w["text"] for w in line if w["text"]))
+        last = key[:2]
+    return "\n".join(out)
+
+
+def _shape(s: str) -> tuple[int, str]:
+    """Digit count and separators: a re-read may change digits, never drop a dash or a decimal point."""
+    core = s.strip("()[].,;: ")
+    return len(re.sub(r"\D", "", core)), re.sub(r"\d+", "#", core)
+
+
+def _reread_numbers(img: Image.Image, lines: dict[tuple, list[dict]]) -> None:
+    groups = []  # adjacent number-like words on one line ("244." "444") are re-read as one crop
+    for line in lines.values():
+        run: list[dict] = []
+        for w in line:
+            num = HAS_DIGIT.search(w["text"]) and NUMBER_WORD.match(w["text"].translate(TEL_DIGITS))
+            if num and run and int(w["left"]) - (int(run[-1]["left"]) + int(run[-1]["width"])) > int(w["height"]) * 0.6:
+                groups.append(run)
+                run = []
+            if num:
+                run.append(w)
+            elif run:
+                groups.append(run)
+                run = []
+        if run:
+            groups.append(run)
+    if not groups:
+        return
+    with tempfile.TemporaryDirectory() as d:
+        paths = []
+        for i, g in enumerate(groups):
+            left, top = min(int(w["left"]) for w in g), min(int(w["top"]) for w in g)
+            right = max(int(w["left"]) + int(w["width"]) for w in g)
+            bottom = max(int(w["top"]) + int(w["height"]) for w in g)
+            h = bottom - top
+            pad = max(4, h // 3)
+            crop = img.crop((max(0, left - pad), max(0, top - pad), right + pad, bottom + pad))
+            crop = crop.resize((crop.width * 2, crop.height * 2), Image.LANCZOS)
+            canvas = Image.new("L", (crop.width + 4 * h, crop.height + 2 * h), 255)
+            canvas.paste(crop, (2 * h, h))
+            paths.append(os.path.join(d, f"{i}.png"))
+            canvas.save(paths[-1])
+        listing = os.path.join(d, "crops.txt")
+        with open(listing, "w") as f:
+            f.write("\n".join(paths) + "\n")
+        out = _run_tesseract([listing, "stdout", "-l", "eng", "--psm", "7", "-c", "tessedit_char_whitelist=0123456789.,/-()"])
+    for g, new in zip(groups, (p.strip() for p in out.split("\f"))):
+        old = "".join(w["text"] for w in g).translate(TEL_DIGITS)
+        if new and re.fullmatch(r"[(\[]?\d[\d.,/\-]*[)\]]?", new) and _shape(new) == _shape(old):
+            trail = re.search(r"[.,;:]$", g[-1]["text"])  # keep sentence punctuation the digit whitelist dropped
+            g[0]["text"] = new + (trail.group(0) if trail and not new.endswith(trail.group(0)) else "")
+            for w in g[1:]:
+                w["text"] = ""
 
 
 def _paddle(pix: pymupdf.Pixmap) -> str:
@@ -115,23 +210,27 @@ def convert(name: str, data: bytes, mask: bool) -> bytes:
         for page in doc:
             text = page.get_text() if kind == "pdf" else ""
             pages.append(text_layer_paragraphs(page, mask) if len(text.strip()) >= MIN_TEXT_CHARS
-                         else ocr_paragraphs(_ocr_page(page), mask))
+                         else ocr_paragraphs(_ocr_page(page)[0], mask))
     return build_docx(name, pages)
 
 
 def extract(name: str, data: bytes) -> dict:
     doc, kind = _open(name, data)
     with doc:
-        pages = []
-        for page in doc:
+        pages, fixes = [], []
+        for n, page in enumerate(doc, 1):
             text = page.get_text() if kind == "pdf" else ""
-            pages.append(text if len(text.strip()) >= MIN_TEXT_CHARS else _ocr_page(page))
+            if len(text.strip()) < MIN_TEXT_CHARS:
+                text, page_fixes = _ocr_page(page)
+                fixes += [{"page": n, **f} for f in page_fixes]
+            pages.append(text)
         return {
             "file_name": name,
             "sha256_hash": hashlib.sha256(data).hexdigest(),
             "cleaned_text": clean(pages),
             "lines": numbered_lines(pages),
             "page_count": doc.page_count,
+            "number_fixes": fixes,  # numbers changed after OCR, each with the arithmetic that justifies it
         }
 
 
