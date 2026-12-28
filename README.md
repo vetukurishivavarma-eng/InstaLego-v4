@@ -1,4 +1,4 @@
-# TitleProof
+# InstaLego
 
 Upload the deeds, EC and Patta for one Indian property and get a risk score, a chain-of-title graph and a drafted legal opinion.
 The system is built to stay inside the free tiers of Groq, Cerebras, Gemini, Mistral and OpenRouter.

@@ -47,7 +47,7 @@ export default function CheckoutModal({ view, onClose, onPaid }: {
         order_id: order.order_id,
         amount: order.amount_inr * 100,
         currency: "INR",
-        name: "TitleProof",
+        name: "InstaLego",
         description: "Title verification opinion",
         method: { upi: method === "upi", card: method === "card", netbanking: true, wallet: false },
         handler: async (r: RazorpayResponse) => {

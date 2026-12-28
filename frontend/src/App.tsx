@@ -115,7 +115,7 @@ function CaseApp() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <a href="#" onClick={() => { setCaseId(null); setView(null); }} className="flex items-center gap-2">
             <Scale className="h-5 w-5 text-navy" aria-hidden />
-            <span className="font-serif text-lg font-semibold">TitleProof</span>
+            <span className="font-serif text-lg font-semibold">InstaLego</span>
           </a>
           <div className="flex items-center gap-3">
             {caseId && <span className="hidden text-xs text-muted md:block">Case {caseId.slice(0, 8)} · bookmark this page to return</span>}
