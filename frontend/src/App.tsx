@@ -10,6 +10,7 @@ import LineReader from "./components/LineReader";
 import AdvocatePanel from "./components/AdvocatePanel";
 import ReviewPage from "./components/ReviewPage";
 import ConvertPage from "./components/ConvertPage";
+import PendingDocuments from "./components/PendingDocuments";
 
 const reviewFromHash = () => /^#\/review\/([A-Za-z0-9_-]{20,})$/.exec(location.hash)?.[1] ?? null;
 const caseFromHash = () => /^#\/case\/([0-9a-f-]{36})$/i.exec(location.hash)?.[1] ?? null;
@@ -119,7 +120,7 @@ function CaseApp() {
 
       <main className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-6 lg:grid-cols-[22rem_1fr]">
         <div className="min-w-0 space-y-5">
-          <Uploader busy={busy !== null} hasDocuments={docs.length > 0} onSubmit={upload} />
+          <div id="uploader" className="scroll-mt-4"><Uploader busy={busy !== null} hasDocuments={docs.length > 0} onSubmit={upload} /></div>
           {docs.length > 0 && (
             <section className="rounded-xl border border-rule bg-card p-5">
               <h2 className="text-lg font-semibold">Documents in this case</h2>
@@ -164,11 +165,14 @@ function CaseApp() {
           {view && analysed ? (
             <>
               <RiskScore score={view.risk_score ?? 0} status={view.status!} redFlags={view.red_flag_count ?? 0} missing={view.missing_document_count ?? 0} />
+              <PendingDocuments view={view} onChange={setView} onUnlock={() => setCheckout(true)} />
               <ChainOfTitle nodes={view.chain_of_title?.nodes ?? []} edges={view.chain_of_title?.edges ?? []} />
               <Report view={view} onUnlock={() => setCheckout(true)} />
               {view.paid && <AdvocatePanel view={view} onChange={setView} />}
               <LineReader caseId={view.case_id} refresh={docs.length} />
             </>
+          ) : view?.pending_documents && docs.length > 0 ? (
+            <PendingDocuments view={view} onChange={setView} onUnlock={() => setCheckout(true)} />
           ) : (
             !busy && <HowItWorks />
           )}

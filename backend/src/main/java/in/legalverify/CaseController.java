@@ -87,6 +87,53 @@ public class CaseController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found in this case"));
     }
 
+    public record Mark(String status, String note) {}
+
+    /** Marks one checklist item received, not applicable, or pending again (which also clears an automatic tick). */
+    @PutMapping("/{id}/checklist/{key}")
+    public JsonNode mark(@PathVariable UUID id, @PathVariable String key, @RequestBody Mark m) throws IOException {
+        CaseRecord c = find(id);
+        if (m == null || !PendingDocuments.STATUSES.contains(m.status()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "status must be pending, received or not_applicable");
+        if (!PendingDocuments.knownKey(key, raised(c)))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No such checklist item in this case");
+        String note = m.note() == null ? "" : m.note().strip();
+        if (note.length() > 300) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Note is too long (300 characters at most)");
+        ObjectNode marks = c.checklistJson == null ? json.createObjectNode() : (ObjectNode) json.readTree(c.checklistJson);
+        marks.putObject(key).put("status", m.status()).put("note", note);
+        c.checklistJson = marks.toString();
+        return view(cases.save(c));
+    }
+
+    /** The analysis' missing-documents items, shown in the checklist only once the report is unlocked. */
+    private List<String> raised(CaseRecord c) {
+        if (!c.paid || c.analysisJson == null) return null;
+        try {
+            List<String> out = new ArrayList<>();
+            json.readTree(c.analysisJson).path("missing_documents_checklist").forEach(n -> out.add(n.asText()));
+            return out;
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    JsonNode pending(CaseRecord c) {
+        try {
+            List<PendingDocuments.Upload> uploads = documents.findByCaseIdOrderById(c.id).stream().map(d -> {
+                String type = null;
+                try {
+                    if (d.factsJson != null) type = json.readTree(d.factsJson).path("doc_type").asText(null);
+                } catch (IOException ignored) { }
+                return new PendingDocuments.Upload(d.fileName, d.tag, type);
+            }).toList();
+            int locked = 0;
+            if (!c.paid && c.analysisJson != null) locked = json.readTree(c.analysisJson).path("missing_documents_checklist").size();
+            return PendingDocuments.build(json, uploads, c.checklistJson == null ? null : json.readTree(c.checklistJson), raised(c), locked, c.analysisJson);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     @PostMapping("/{id}/reanalyze")
     public JsonNode reanalyze(@PathVariable UUID id) {
         return view(orchestrator.analyze(find(id)));
@@ -124,13 +171,14 @@ public class CaseController {
         if (c.analysisJson == null) throw new ResponseStatusException(HttpStatus.CONFLICT, "No documents analysed yet");
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"title-report-" + id + ".pdf\"")
-                .body(ReportPdf.render(c, json.readTree(c.analysisJson), c.approved() ? json.readTree(c.approvedJson) : null));
+                .body(ReportPdf.render(c, json.readTree(c.analysisJson), c.approved() ? json.readTree(c.approvedJson) : null, pending(c)));
     }
 
     /** Paid sections never leave the server before payment; any blur in the UI is cosmetic only. */
     JsonNode view(CaseRecord c) {
         ObjectNode out = json.createObjectNode().put("case_id", c.id.toString()).put("paid", c.paid)
                 .put("price_inr", payments.priceInr).put("payment_mode", payments.isMock() ? "mock" : "razorpay");
+        out.set("pending_documents", pending(c));
         if (c.analysisJson == null) return out;
         JsonNode a;
         try {

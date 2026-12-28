@@ -38,7 +38,16 @@ export interface CaseView {
   rule_flags?: RuleFlag[];
   requisitions?: string[]; // the advocate's, once approved
   advocate?: Advocate;
+  pending_documents?: Checklist;
 }
+
+export type ChecklistStatus = "pending" | "received" | "not_applicable";
+export interface ChecklistItem {
+  key: string; group: string; title: string; why: string; where: string;
+  priority: "Critical" | "Important" | "If applicable" | "Normal"; status: ChecklistStatus;
+  source: "uploaded" | "marked" | null; matched_file: string | null; note?: string;
+}
+export interface Checklist { items: ChecklistItem[]; total: number; received: number; pending: number; critical_pending: number; raised_locked: number }
 
 export interface Advocate { name: string; enrolment: string; address: string | null; approved_at: string | null; review_token?: string }
 export interface OpinionSection { heading: string; body: string }
@@ -95,6 +104,8 @@ export const api = {
   review: (token: string) => call<Review>(`/review/${token}`, undefined, "/api"),
   approve: (token: string, body: { opinion: OpinionSection[]; requisitions: string[]; confirm: boolean }) =>
     call<Review>(`/review/${token}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, "/api"),
+  mark: (id: string, key: string, status: ChecklistStatus, note: string) =>
+    call<CaseView>(`/${id}/checklist/${encodeURIComponent(key)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status, note }) }),
   files: (id: string) => call<CaseFile[]>(`/${id}/files`),
   read: (id: string, fileId: number) => call<Reading>(`/${id}/files/${fileId}/read`, { method: "POST" }),
   reading: (id: string, fileId: number) => call<Reading>(`/${id}/files/${fileId}/reading`),

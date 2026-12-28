@@ -221,6 +221,48 @@ class PipelineTest {
                 "the old link stops working");
     }
 
+    @Test
+    void pendingDocumentsAreTickedByUploadsAndByTheOwner() throws Exception {
+        UUID id = UUID.fromString(controller.create().get("case_id").asText());
+        JsonNode fresh = controller.get(id).get("pending_documents");
+        assertEquals(0, fresh.get("received").asInt(), "a new case has nothing yet");
+        assertNull(item(fresh, "sarfaesi"), "bank items appear only when a mortgage is found");
+
+        orchestrator.addDocuments(saved, List.of(upload("2012-sale-deed", "SALE_DEED"), upload("2024-ec", "EC")));
+        JsonNode p = controller.get(id).get("pending_documents");
+        assertEquals("received", item(p, "title-deed").get("status").asText());
+        assertEquals("2012-sale-deed.pdf", item(p, "title-deed").get("matched_file").asText());
+        assertEquals("received", item(p, "ec").get("status").asText());
+        assertEquals("pending", item(p, "link-deeds").get("status").asText());
+        assertNotNull(item(p, "release"), "the EC shows a mortgage to SBI, so the bank's release is asked for");
+        assertTrue(p.get("raised_locked").asInt() > 0 && !p.toString().contains("raised-"), "case-specific items stay locked before payment");
+
+        JsonNode after = controller.mark(id, "nala", new CaseController.Mark("not_applicable", "Converted in 2010")).get("pending_documents");
+        assertEquals("not_applicable", item(after, "nala").get("status").asText());
+        assertEquals("Converted in 2010", item(after, "nala").get("note").asText());
+        assertEquals("pending", item(controller.mark(id, "ec", new CaseController.Mark("pending", null)).get("pending_documents"), "ec").get("status").asText(),
+                "the owner can reject an automatic tick");
+        assertEquals(400, assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> controller.mark(id, "ec", new CaseController.Mark("maybe", null))).getStatusCode().value());
+        assertEquals(404, assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> controller.mark(id, "no-such-item", new CaseController.Mark("received", null))).getStatusCode().value());
+
+        JsonNode paid = controller.confirm(id, null).get("pending_documents");
+        assertEquals(0, paid.get("raised_locked").asInt());
+        JsonNode raised = null;
+        for (JsonNode i : paid.get("items")) if (i.get("key").asText().startsWith("raised-")) raised = i;
+        assertNotNull(raised, "the analysis' own missing documents join the list once unlocked");
+        assertEquals("received", item(controller.mark(id, raised.get("key").asText(), new CaseController.Mark("received", null)).get("pending_documents"),
+                raised.get("key").asText()).get("status").asText());
+        String pdf = pdfText(controller.report(id).getBody());
+        assertTrue(pdf.contains("Pending documents") && pdf.contains("[n/a] NALA"), pdf);
+    }
+
+    private static JsonNode item(JsonNode pending, String key) {
+        for (JsonNode i : pending.get("items")) if (i.get("key").asText().equals(key)) return i;
+        return null;
+    }
+
     private static String pdfText(byte[] pdf) throws Exception {
         var reader = new com.lowagie.text.pdf.PdfReader(pdf);
         var ex = new com.lowagie.text.pdf.parser.PdfTextExtractor(reader);

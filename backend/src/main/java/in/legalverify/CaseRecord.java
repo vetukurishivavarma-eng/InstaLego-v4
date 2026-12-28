@@ -29,6 +29,10 @@ public class CaseRecord {
     @Column(columnDefinition = "text")
     public String approvedJson;
 
+    /** Pending-documents checklist marks set by the owner: {key: {status, note}}. See PendingDocuments. */
+    @Column(columnDefinition = "text")
+    public String checklistJson;
+
     /** New documents or a new advocate mean the approved opinion no longer covers this case. */
     public void clearApproval() {
         approvedAt = null;

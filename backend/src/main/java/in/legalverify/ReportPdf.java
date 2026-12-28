@@ -22,7 +22,7 @@ final class ReportPdf {
 
     private ReportPdf() {}
 
-    static byte[] render(CaseRecord c, JsonNode a, JsonNode approved) {
+    static byte[] render(CaseRecord c, JsonNode a, JsonNode approved, JsonNode pending) {
         var out = new ByteArrayOutputStream();
         Document doc = new Document(PageSize.A4, 50, 50, 50, 50);
         PdfWriter writer = PdfWriter.getInstance(doc, out);
@@ -51,8 +51,25 @@ final class ReportPdf {
             section(doc, s.path("heading").asText(""));
             line(doc, s.path("body").asText(""));
         });
-        section(doc, approved != null ? "Requisitions" : "Missing documents checklist");
-        (approved != null ? approved.path("requisitions") : a.path("missing_documents_checklist")).forEach(f -> line(doc, "[ ] " + f.asText()));
+        if (approved != null && approved.path("requisitions").size() > 0) {
+            section(doc, "Requisitions");
+            approved.path("requisitions").forEach(f -> line(doc, "[ ] " + f.asText()));
+        }
+
+        if (pending != null && pending.path("items").size() > 0) {
+            section(doc, "Pending documents: " + pending.path("received").asInt() + " of " + pending.path("total").asInt() + " received");
+            String group = null;
+            for (JsonNode i : pending.path("items")) {
+                if (!i.path("group").asText().equals(group)) {
+                    group = i.path("group").asText();
+                    doc.add(new Paragraph(group, new Font(Font.HELVETICA, 10, Font.BOLD)));
+                }
+                String box = switch (i.path("status").asText()) { case "received" -> "[x]"; case "not_applicable" -> "[n/a]"; default -> "[ ]"; };
+                line(doc, box + " " + i.path("title").asText() + "  (" + i.path("priority").asText() + ")"
+                        + (i.hasNonNull("matched_file") && "received".equals(i.path("status").asText()) ? "  - " + i.path("matched_file").asText() : "")
+                        + (i.has("note") ? "  - " + i.path("note").asText() : ""));
+            }
+        }
 
         if (approved != null) {
             doc.add(new Paragraph("\n" + approved.path("declaration").asText(), BODY));

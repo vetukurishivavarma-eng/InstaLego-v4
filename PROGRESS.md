@@ -136,3 +136,9 @@ Separate from D:\INSTALEGO and ~/landtitle-diligence-engine by user's choice (op
   the pair agree. Every change is returned in extract()["number_fixes"] with the reason.
 - Still wrong on that deed: 98/4 read 08/1 on one page (right on another: rules engine flags), amounts like 6,17,500 -> 6,17,600
   (no pair to check). Next: show number_fixes in the line reader; amount cross-checks (stamp duty %, totals).
+
+## Pending documents checklist (in the app)
+- Every case shows a "Pending documents" section: 28 standard items for AP/Telangana title checks in 8 groups (title deed, 30-year link documents, EC and court searches, revenue records, layout/NALA/building approvals, bank mortgage, flats/taxes/dues, seller and site), each with why it is needed, where to get it and a priority.
+- Uploads tick items automatically (by the tag chosen at upload, or the document type read from a non-deed file). The owner can mark any item Received, Not applicable or Pending, with a note (PUT /api/cases/{id}/checklist/{key}).
+- Bank items appear only when a mortgage or bank charge is found; building/RERA/flat items are Critical only when an apartment is found.
+- The analysis' own missing documents are added after payment (before payment only their number is shown). The PDF report lists every item with [x] / [n/a] / [ ].
